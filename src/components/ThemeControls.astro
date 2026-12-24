@@ -1,0 +1,121 @@
+---
+const themes = [
+  { id: "soft", label: "Soft" },
+  { id: "n0ctane", label: "N0ctane" },
+  { id: "overdrive", label: "Overdrive" },
+];
+---
+
+<div
+  class="theme-controls"
+  data-n0ct-theme-control
+  data-default-theme="n0ctane"
+>
+  <button
+    class="theme-controls__mode"
+    type="button"
+    data-n0ct-mode-toggle
+    aria-label="Switch to light mode"
+    title="Switch to light mode"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42 1.42m11.3-11.3 1.42-1.42"></path>
+    </svg>
+  </button>
+  <label class="theme-controls__select">
+    <span class="sr-only">Color palette</span>
+    <select data-n0ct-theme-select aria-label="Color palette">
+      {themes.map((theme) => <option value={theme.id}>{theme.label}</option>)}
+    </select>
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg>
+  </label>
+  <span class="sr-only" data-n0ct-theme-announcement aria-live="polite"></span>
+</div>
+
+<script is:inline>
+  (() => {
+    const preferenceKey = "n0ct-theme-preferences";
+    const legacyModeKey = "starlight-theme";
+    const root = document.documentElement;
+
+    const getControls = () => Array.from(document.querySelectorAll("[data-n0ct-theme-control]"));
+    const getThemeIds = () => {
+      const select = document.querySelector("[data-n0ct-theme-select]");
+      return select ? Array.from(select.options).map((option) => option.value) : ["n0ctane"];
+    };
+    const getDefault = () => getControls()[0]?.dataset.defaultTheme || "n0ctane";
+
+    const read = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(preferenceKey) || "null");
+        const legacy = localStorage.getItem(legacyModeKey);
+        const ids = getThemeIds();
+        return {
+          theme: ids.includes(saved?.theme) ? saved.theme : getDefault(),
+          mode: saved?.mode === "light" || (!saved && legacy === "light") ? "light" : "dark",
+        };
+      } catch {
+        return { theme: getDefault(), mode: "dark" };
+      }
+    };
+
+    const apply = (preferences, persist = true) => {
+      const ids = getThemeIds();
+      const theme = ids.includes(preferences.theme) ? preferences.theme : getDefault();
+      const mode = preferences.mode === "light" ? "light" : "dark";
+      const next = { theme, mode };
+
+      root.dataset.theme = mode;
+      root.dataset.n0ctTheme = theme;
+      root.dataset.n0ctCodeTheme = theme + "-" + mode;
+
+      getControls().forEach((control) => {
+        const select = control.querySelector("[data-n0ct-theme-select]");
+        const toggle = control.querySelector("[data-n0ct-mode-toggle]");
+        const announcement = control.querySelector("[data-n0ct-theme-announcement]");
+        if (select) select.value = theme;
+        if (toggle) {
+          const nextMode = mode === "dark" ? "light" : "dark";
+          toggle.setAttribute("aria-label", "Switch to " + nextMode + " mode");
+          toggle.title = "Switch to " + nextMode + " mode";
+          toggle.dataset.mode = mode;
+        }
+        if (announcement) announcement.textContent = theme + ", " + mode + " mode";
+      });
+
+      if (persist) {
+        try {
+          localStorage.setItem(preferenceKey, JSON.stringify(next));
+          localStorage.setItem(legacyModeKey, mode);
+        } catch {}
+      }
+      window.dispatchEvent(new CustomEvent("n0ct:theme-change", { detail: next }));
+    };
+
+    if (!window.__portfolioThemeBound) {
+      window.__portfolioThemeBound = true;
+      document.addEventListener("click", (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target?.closest("[data-n0ct-mode-toggle]")) return;
+        const current = read();
+        apply({ ...current, mode: current.mode === "dark" ? "light" : "dark" });
+      });
+      document.addEventListener("change", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLSelectElement) || !target.matches("[data-n0ct-theme-select]")) return;
+        apply({ ...read(), theme: target.value });
+      });
+      document.addEventListener("astro:page-load", () => apply({
+        theme: root.dataset.n0ctTheme || getDefault(),
+        mode: root.dataset.theme || "dark",
+      }, false));
+    }
+
+    const boot = read();
+    root.dataset.theme = boot.mode;
+    root.dataset.n0ctTheme = boot.theme;
+    root.dataset.n0ctCodeTheme = boot.theme + "-" + boot.mode;
+    apply(boot, false);
+  })();
+</script>
