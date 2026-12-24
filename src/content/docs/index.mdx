@@ -9,7 +9,7 @@ import ProjectGrid from "../../components/ProjectGrid.astro";
 <div class="portfolio-home">
   <div class="portfolio-home__hero"><PortfolioHero client:load /></div>
 
-  <section class="home-intro">
+  <section class="home-intro" id="home-intro">
     <div class="home-intro__heading">
       <p class="section-kicker">01 / THE BUILDER</p>
       <h2>Curious by default.<br /><span>Builder by choice.</span></h2>
@@ -21,10 +21,41 @@ import ProjectGrid from "../../components/ProjectGrid.astro";
     </div>
   </section>
 
-  <section class="home-projects">
+  <section class="home-focus" aria-labelledby="home-focus-title">
+    <div class="home-focus__heading">
+      <p class="section-kicker">02 / THE WORKING SET</p>
+      <h2 id="home-focus-title">A few different layers.<br /><span>One builder mindset.</span></h2>
+      <p>From shaping web interfaces to exploring Linux desktops and building learning tools.</p>
+    </div>
+    <div class="home-focus-grid">
+      <a class="home-focus-card" href="/projects/starlight-n0ct/" data-reveal>
+        <span class="home-focus-card__index">01 / WEB SYSTEMS</span>
+        <span class="home-focus-card__glyph" aria-hidden="true">N/</span>
+        <h3>Interfaces with a system behind them.</h3>
+        <p>Theme architecture, reusable components, and developer experience for the web.</p>
+        <span class="home-focus-card__link">Explore Starlight-N0ct <span aria-hidden="true">↗</span></span>
+      </a>
+      <a class="home-focus-card" href="/projects/n0metry/" data-reveal>
+        <span class="home-focus-card__index">02 / LINUX DESKTOP</span>
+        <span class="home-focus-card__glyph" aria-hidden="true">⌘</span>
+        <h3>Desktop experiences that feel coherent.</h3>
+        <p>Shared design laws, interface systems, and ideas for a more unified Linux desktop.</p>
+        <span class="home-focus-card__link">Explore N0metry <span aria-hidden="true">↗</span></span>
+      </a>
+      <a class="home-focus-card" href="/projects/memory-n0tes/" data-reveal>
+        <span class="home-focus-card__index">03 / LEARNING TOOLS</span>
+        <span class="home-focus-card__glyph" aria-hidden="true">∑</span>
+        <h3>Make dense subjects easier to revisit.</h3>
+        <p>Structured Class XII revision notes, diagrams, and question-led learning material.</p>
+        <span class="home-focus-card__link">Explore Memory-N0tes <span aria-hidden="true">↗</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="home-projects" id="selected-work">
     <div class="section-heading">
       <div>
-        <p class="section-kicker">02 / SELECTED WORK</p>
+        <p class="section-kicker">03 / SELECTED WORK</p>
         <h2>Projects in motion</h2>
       </div>
       <p class="section-heading__note">A selection of things I’m building, maintaining, and exploring.</p>
@@ -37,7 +68,7 @@ import ProjectGrid from "../../components/ProjectGrid.astro";
 
   <section class="home-contact">
     <div>
-      <p class="section-kicker">03 / OPEN CHANNEL</p>
+      <p class="section-kicker">04 / OPEN CHANNEL</p>
       <h2>Have something interesting in mind?</h2>
       <p>For project questions, ideas, or collaboration, reach out through GitHub.</p>
     </div>

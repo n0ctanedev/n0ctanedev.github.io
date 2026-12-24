@@ -35,8 +35,10 @@ test("the native Starlight-N0ct header exposes search and theme controls", async
   await expect(header.locator("[data-n0ct-mode-toggle]")).toBeVisible();
 });
 
-test("all palettes support independent light and dark appearances", async ({ page }) => {
+test("Overdrive is the default and all palettes support independent light/dark appearances", async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-n0ct-theme", "overdrive");
+  await expect(page.locator("header.header [data-n0ct-theme-select]")).toHaveValue("overdrive");
   for (const palette of ["soft", "n0ctane", "overdrive"]) {
     const desktopTheme = page.locator("header.header [data-n0ct-theme-select]");
     const desktopMode = page.locator("header.header [data-n0ct-mode-toggle]");
@@ -256,4 +258,89 @@ test("all portfolio routes stay inside the viewport at critical responsive width
       ).toBe(0);
     }
   }
+});
+
+
+test("the homepage uses one hero and switches between the paired city backgrounds", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator(".page-hero")).toHaveCount(0);
+  await expect(page.locator(".portfolio-home__hero .glitch-wrapper")).toContainText("N0ctane");
+
+  const dark = page.locator('[data-hero-background="dark"]');
+  const light = page.locator('[data-hero-background="light"]');
+  await expect(dark).toHaveCSS("visibility", "visible");
+  await expect(light).toHaveCSS("visibility", "hidden");
+
+  const assetReady = await dark.evaluate((element) => {
+    const image = element as HTMLImageElement;
+    return image.complete && image.naturalWidth > 0;
+  });
+  expect(assetReady).toBe(true);
+
+  await page.locator("header.header [data-n0ct-mode-toggle]").click();
+  await expect(light).toHaveCSS("visibility", "visible");
+  await expect(dark).toHaveCSS("visibility", "hidden");
+  const lightAssetReady = await light.evaluate((element) => {
+    const image = element as HTMLImageElement;
+    return image.complete && image.naturalWidth > 0;
+  });
+  expect(lightAssetReady).toBe(true);
+
+  const optionBackground = await page.locator("header.header [data-n0ct-theme-select] option").first()
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
+  const rgbValues = optionBackground.match(/rgba?\(([^)]+)\)/)?.[1];
+  const channels = rgbValues?.match(/\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+  const oklchLightness = optionBackground.match(/oklch\(\s*([\d.]+)/)?.[1];
+  const isLightSurface =
+    oklchLightness !== undefined
+      ? Number(oklchLightness) > 0.9
+      : channels.length >= 3 && channels.slice(0, 3).every((channel) => channel > 200);
+  expect(isLightSurface, `Light-mode dropdown should be white: ${optionBackground}`).toBe(true);
+});
+
+test("the loading screen dismisses and scroll reveals activate", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const loader = page.locator("[data-site-loader]");
+  await expect(loader).toBeVisible();
+  await expect(loader).toHaveClass(/is-dismissed/, { timeout: 6000 });
+
+  const focusCard = page.locator(".home-focus-card").first();
+  await expect(focusCard).toHaveAttribute("data-reveal");
+  await focusCard.scrollIntoViewIfNeeded();
+  await expect(focusCard).toHaveClass(/is-visible/, { timeout: 3000 });
+});
+
+test("project and feature card groups use equal-width tracks", async ({ page }) => {
+  await page.goto("/");
+  const focusCards = await page.locator(".home-focus-card").evaluateAll((items) =>
+    items.map((item) => item.getBoundingClientRect().width),
+  );
+  expect(focusCards).toHaveLength(3);
+  expect(Math.max(...focusCards) - Math.min(...focusCards)).toBeLessThanOrEqual(1);
+
+  await page.goto("/projects/");
+  const projectCards = await page.locator(".project-card").evaluateAll((items) =>
+    items.map((item) => {
+      const rect = item.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    }),
+  );
+  expect(projectCards).toHaveLength(4);
+  expect(Math.max(...projectCards.map((item) => item.width)) -
+    Math.min(...projectCards.map((item) => item.width))).toBeLessThanOrEqual(1);
+  expect(projectCards[0].height).toBe(projectCards[1].height);
+  expect(projectCards[2].height).toBe(projectCards[3].height);
+});
+
+test("interior pages keep the footer close to the final content block", async ({ page }) => {
+  await page.goto("/about/");
+  const gap = await page.evaluate(() => {
+    const content = document.querySelector(".content-page");
+    const footer = document.querySelector(".site-footer");
+    if (!content || !footer) return Number.POSITIVE_INFINITY;
+    return footer.getBoundingClientRect().top - content.getBoundingClientRect().bottom;
+  });
+  expect(gap).toBeLessThanOrEqual(48);
 });

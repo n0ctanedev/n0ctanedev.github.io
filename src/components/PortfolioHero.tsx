@@ -91,7 +91,19 @@ export default function PortfolioHero() {
     <div className="relative overflow-hidden">
       <div className="relative min-h-svh">
         <img
+          data-hero-background="dark"
           src="/backgrounds/hero-dark.png"
+          alt=""
+          fetchPriority="high"
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{
+            transform: `translate(${(mousePos.x - 0.5) * 20}px, ${(mousePos.y - 0.5) * 20}px)`,
+            transition: "transform 0.15s ease-out",
+          }}
+        />
+        <img
+          data-hero-background="light"
+          src="/backgrounds/hero-light.png"
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
           style={{
@@ -99,7 +111,7 @@ export default function PortfolioHero() {
             transition: "transform 0.15s ease-out",
           }}
         />
-        <div className="absolute inset-0 bg-neutral-950/30" />
+        <div data-hero-overlay className="absolute inset-0" />
 
         <Hexagons
           hexColor="transparent"
@@ -214,6 +226,12 @@ export default function PortfolioHero() {
               </div>
             </div>
           </div>
+          <a className="hero-scroll-cue" href="#home-intro" aria-label="Scroll to explore the portfolio">
+            <span>SCROLL TO EXPLORE</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 3v12M5 10l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </a>
         </div>
       </div>
 

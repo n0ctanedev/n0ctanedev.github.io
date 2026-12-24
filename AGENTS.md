@@ -29,6 +29,14 @@ This repository is the personal portfolio for N0ctane. It is a portfolio first; 
 13. Complete the pull-request lifecycle by default: monitor the PR through CI, fix failing checks, and merge it into its target branch once the latest head has all required checks passing and GitHub reports it as mergeable. Do not leave a completed PR open. Never merge while required checks are pending or failing. Leave a PR open only when the user explicitly requests it or a repository policy/permission prevents merging; report the blocker clearly.
 14. Treat visual QA as a route-and-viewport matrix, not a single desktop screenshot. Cover narrow phones, breakpoint edges, tablets, standard desktop, and wide desktop; verify page-title text, navigation, cards, and the full-bleed footer stay inside the viewport.
 15. Wait for custom fonts and image assets before asserting measured layouts. Keep regression checks for the original hero, reduced-motion behavior, and static canvas performance.
+16. Overdrive is the default palette. Keep all three palettes and both appearance modes functional.
+17. The home route must show only the original PortfolioHero; do not render the shared Starlight PageHero above it.
+18. Use the paired `hero-dark.png` / `hero-light.png` assets for the homepage and switch them with the native `data-theme` appearance state. Do not fake this with a filter.
+19. Use filled static SVG cursors with distinct dark/light variants and CSS `cursor: url()`; keep native fallbacks for touch/coarse pointers.
+20. Scroll reveals, entry transitions, and pointer spotlight effects must respect `prefers-reduced-motion` and must not hide content when JavaScript is unavailable.
+21. Card grids must use equal-width/equal-track layouts; do not give the first item a larger span or special size unless the content explicitly requires it.
+22. Keep the final content-to-footer gap deliberate and compact. Avoid viewport-based minimum heights on short content pages or large stacked bottom margins.
+23. Keep the loading overlay short, accessible, and bounded by a fallback timeout so it can never block the site indefinitely.
 
 ## Checks
 
@@ -40,6 +48,7 @@ Run the checks available in the project before requesting review:
 - `npm run build`
 - Playwright smoke tests for the main routes, native header, hero, palettes, reduced motion, cursor fallbacks, and responsive layout.
 - Visual regression coverage for all portfolio routes at critical viewport widths (320px through 1920px), including heading bounds, document overflow, and full-width footer edges.
-- Hero asset/font measurement readiness, reduced-motion parallax, and no idle animation loop for the static hex grid.
+- Hero asset/font measurement readiness, theme-specific hero image switching, reduced-motion parallax, and no idle animation loop for the static hex grid.
+- Default Overdrive palette, loader dismissal, route entry/reveal behavior, filled cursor modes, equal card tracks, and compact footer rhythm.
 
 The pull request must state which checks actually ran and disclose any checks that could not be run.

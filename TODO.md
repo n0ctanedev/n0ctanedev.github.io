@@ -44,3 +44,19 @@
 - [x] Add full-route viewport checks at 320px, breakpoint edges, tablet, desktop, and wide desktop.
 - [x] Run lint, typecheck, production build, and the expanded Playwright suite in CI (18 Playwright tests passed; 108 route/viewport combinations).
 - [x] Merge after every required check passes.
+
+
+## Portfolio experience pass
+
+- [x] Remove the duplicate Starlight page-title hero from the homepage.
+- [x] Add a three-lane clickable showcase between the original hero/intro and project grid.
+- [x] Switch the city background between the existing dark and light artwork with the native appearance toggle.
+- [x] Make Overdrive the default theme.
+- [x] Normalize project, focus, and about card grid sizing.
+- [x] Add a bounded loading screen and page/scroll entry transitions.
+- [x] Add reduced-motion-safe reveals and subtle pointer spotlights.
+- [x] Replace cursor artwork with filled dark/light SVG variants.
+- [x] Style native dropdown options for the light appearance.
+- [x] Reduce the final content-to-footer gap.
+- [x] Run lint, typecheck, production build, and expanded Playwright tests in CI (22 passed, 0 failed; includes 108 route/viewport combinations).
+- [x] Merge after the final PR head passes every required check.

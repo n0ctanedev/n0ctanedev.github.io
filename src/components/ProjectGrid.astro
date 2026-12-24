@@ -2,9 +2,9 @@
 import { projects } from "../data/projects";
 ---
 
-<div class="project-grid">
+<div class="project-grid" data-card-grid>
   {projects.map((project, index) => (
-    <article class="project-card" data-project={project.slug}>
+    <article class="project-card" data-project={project.slug} data-reveal>
       <div class="project-card__topline">
         <span class="project-card__index">{String(index + 1).padStart(2, "0")}</span>
         <span class="project-card__category">{project.category}</span>
