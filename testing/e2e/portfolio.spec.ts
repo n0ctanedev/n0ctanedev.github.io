@@ -19,6 +19,10 @@ for (const route of routes) {
     await expect(page.locator("main")).toBeVisible();
     await expect(page.locator(route.hero)).toBeVisible();
     await expect(page.locator(route.hero)).toContainText(route.title);
+    const footer = await page.locator(".site-footer").boundingBox();
+    const viewport = page.viewportSize();
+    expect(footer).not.toBeNull();
+    expect(footer!.width).toBeGreaterThanOrEqual((viewport?.width ?? 0) - 1);
   });
 }
 
