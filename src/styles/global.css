@@ -550,6 +550,9 @@ body:has(.portfolio-home) .sl-markdown-content { max-width: none; }
   font: 400 clamp(2.8rem, 7vw, 5.4rem)/1.05 var(--font-circuit-forem);
   letter-spacing: -.045em;
 }
+.page-hero__title .glitch-wrapper {
+  max-width: 100%;
+}
 .page-hero__description {
   max-width: 44rem;
   margin: 1rem auto 0;
@@ -805,7 +808,7 @@ body:has(.main-frame) .sl-markdown-content > :first-child { margin-top: 0; }
   .page-hero { margin-bottom: 2.4rem; }
   .page-hero__title {
     max-width: 100%;
-    font-size: clamp(1.95rem, 9.5vw, 3.8rem);
+    font-size: clamp(1.55rem, 8.1vw, 3.2rem);
     text-wrap: balance;
   }
   .content-page { padding-bottom: 4rem; }
