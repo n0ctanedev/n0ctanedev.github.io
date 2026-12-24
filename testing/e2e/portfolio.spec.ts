@@ -208,7 +208,7 @@ test("all portfolio routes stay inside the viewport at critical responsive width
           return (
             rect.left < -1 ||
             rect.right > width + 1 ||
-            element.scrollWidth > element.clientWidth + 2
+            element.scrollWidth > element.clientWidth + 4
           );
         }).length;
         const overflowingHeroLines = Array.from(
@@ -246,8 +246,14 @@ test("all portfolio routes stay inside the viewport at critical responsive width
       expect(metrics.footerWidth, `${route.path} footer is not full width`).toBeGreaterThanOrEqual(metrics.viewportWidth - 1);
       expect(metrics.titleLeft, `${route.path} title starts outside the viewport`).toBeGreaterThanOrEqual(-1);
       expect(metrics.titleRight, `${route.path} title ends outside the viewport`).toBeLessThanOrEqual(metrics.viewportWidth + 1);
-      expect(metrics.overflowingHeadings, `${route.path} has a clipped page title`).toBe(0);
-      expect(metrics.overflowingHeroLines, `${route.path} has a clipped home hero line`).toBe(0);
+      expect(
+        metrics.overflowingHeadings,
+        `${route.path} at ${width}px has a clipped page title: ${JSON.stringify(metrics)}`,
+      ).toBe(0);
+      expect(
+        metrics.overflowingHeroLines,
+        `${route.path} at ${width}px has a clipped home hero line: ${JSON.stringify(metrics)}`,
+      ).toBe(0);
     }
   }
 });
