@@ -10,7 +10,7 @@
     "dev": "astro dev --host",
     "build": "astro build",
     "preview": "astro preview --host",
-    "lint": "biome check .",
+    "lint": "biome lint .",
     "typecheck": "astro check",
     "test:e2e": "playwright test"
   },
