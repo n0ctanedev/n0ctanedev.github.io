@@ -185,7 +185,6 @@ body:has(.main-frame) .main-frame {
   margin: 0 auto;
   padding: calc(var(--sl-nav-height, 3.25rem) + 3.2rem) 0 0;
 }
-body:has(.main-frame) .sidebar-pane,
 body:has(.main-frame) .right-sidebar-container,
 body:has(.main-frame) .right-sidebar,
 body:has(.main-frame) .mobile-toc {
@@ -224,6 +223,9 @@ body:has(.main-frame) .sl-markdown-content code:not([class]) {
 }
 body:has(.main-frame) .sl-markdown-content table { display: table; width: 100%; }
 body:has(.main-frame) .sl-markdown-content hr { border-color: var(--site-border); }
+@media (min-width: 50rem) {
+  body:has(.main-frame) .sidebar-pane { display: none !important; }
+}
 body:has(.main-frame) .site-footer { margin-top: 5rem; }
 
 /* The home route deliberately breaks out of Starlight's article width so the
