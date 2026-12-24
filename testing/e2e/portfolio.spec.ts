@@ -190,10 +190,15 @@ test("all portfolio routes stay inside the viewport at critical responsive width
         const footer = document.querySelector(".site-footer")?.getBoundingClientRect();
         const title = document.querySelector(".page-hero__title")?.getBoundingClientRect();
         const overflowingHeadings = Array.from(
-          document.querySelectorAll(".page-hero__title"),
+          document.querySelectorAll<HTMLElement>(".page-hero__title"),
         ).filter((element) => {
-          const rect = element.getBoundingClientRect();
-          return rect.left < -1 || rect.right > width + 1;
+          const content = element.querySelector<HTMLElement>(".glitch-wrapper");
+          const rect = (content ?? element).getBoundingClientRect();
+          return (
+            rect.left < -1 ||
+            rect.right > width + 1 ||
+            element.scrollWidth > element.clientWidth + 2
+          );
         }).length;
 
         return {
