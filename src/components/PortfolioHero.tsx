@@ -44,7 +44,12 @@ export default function PortfolioHero() {
     ro.observe(box);
 
     const measurementImage = topRef.current?.querySelector("img");
-    measurementImage?.addEventListener("load", update, { once: true });
+    if (measurementImage?.complete) {
+      update();
+    } else {
+      measurementImage?.addEventListener("load", update, { once: true });
+    }
+    void measurementImage?.decode().then(update, update);
 
     const fonts = document.fonts;
     void fonts.load(`${BASE_FS}px "Circuit Forem"`).then(update, update);
