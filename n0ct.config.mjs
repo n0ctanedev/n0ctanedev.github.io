@@ -98,7 +98,7 @@ const config = {
             codePalette: {
               background: "#F7F3F8",
               foreground: "#342F40",
-              comment: "#787386",
+              comment: "#625E70",
               keyword: "#815D97",
               string: "#397A68",
             },
@@ -144,7 +144,7 @@ const config = {
             codePalette: {
               background: "#F2F7F8",
               foreground: "#172638",
-              comment: "#687B88",
+              comment: "#536675",
               keyword: "#7845A0",
               string: "#1A7769",
             },
