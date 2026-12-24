@@ -21,3 +21,95 @@ const year = new Date().getFullYear();
     </div>
   </div>
 </footer>
+
+<div class="site-loader" data-site-loader role="status" aria-label="Loading N0ctane portfolio">
+  <div class="site-loader__content">
+    <span class="site-loader__wordmark">N0<span>CTANE</span></span>
+    <span class="site-loader__caption">INITIALIZING INTERFACE</span>
+    <span class="site-loader__track" aria-hidden="true"><span></span></span>
+  </div>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const loader = document.querySelector<HTMLElement>("[data-site-loader]");
+  const startedAt = performance.now();
+  let loaderFinished = false;
+
+  const revealTargets = document.querySelectorAll<HTMLElement>(
+    ".home-intro, .home-focus__heading, .home-projects .section-heading, .home-contact, .about-layout, .about-detail, .contact-panel, .contact-note, .project-facts, .project-actions, .projects-index__intro",
+  );
+
+  revealTargets.forEach((element) => {
+    element.setAttribute("data-reveal", "");
+    const siblings = Array.from(element.parentElement?.children ?? []);
+    const index = siblings.indexOf(element);
+    element.style.setProperty("--reveal-delay", `${Math.max(0, index) * 70}ms`);
+  });
+
+  const revealItems = document.querySelectorAll<HTMLElement>("[data-reveal]");
+  if (reduceMotion.matches || !("IntersectionObserver" in window)) {
+    revealItems.forEach((element) => element.classList.add("is-visible"));
+  } else {
+    const observer = new IntersectionObserver(
+      (entries, currentObserver) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          (entry.target as HTMLElement).classList.add("is-visible");
+          currentObserver.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -7% 0px" },
+    );
+    revealItems.forEach((element) => observer.observe(element));
+  }
+
+  root.classList.add("motion-ready");
+
+  if (!reduceMotion.matches) {
+    document.querySelectorAll<HTMLElement>(".project-card, .home-focus-card, .about-detail").forEach((card) => {
+      let frame = 0;
+      let pointerX = 50;
+      let pointerY = 50;
+      card.addEventListener("pointermove", (event) => {
+        if (event.pointerType !== "mouse") return;
+        const bounds = card.getBoundingClientRect();
+        pointerX = ((event.clientX - bounds.left) / bounds.width) * 100;
+        pointerY = ((event.clientY - bounds.top) / bounds.height) * 100;
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          card.style.setProperty("--spotlight-x", `${pointerX}%`);
+          card.style.setProperty("--spotlight-y", `${pointerY}%`);
+          frame = 0;
+        });
+      });
+      card.addEventListener("pointerleave", () => {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        card.style.setProperty("--spotlight-x", "50%");
+        card.style.setProperty("--spotlight-y", "0%");
+      });
+    });
+  }
+
+  const finishLoader = () => {
+    if (loaderFinished) return;
+    loaderFinished = true;
+
+    void Promise.race([
+      document.fonts.ready,
+      new Promise<void>((resolve) => window.setTimeout(resolve, 1100)),
+    ]).then(() => {
+      const remaining = Math.max(0, 560 - (performance.now() - startedAt));
+      window.setTimeout(() => loader?.classList.add("is-dismissed"), remaining);
+    });
+  };
+
+  if (document.readyState === "complete") {
+    finishLoader();
+  } else {
+    window.addEventListener("load", finishLoader, { once: true });
+  }
+  window.setTimeout(finishLoader, 4500);
+</script>
