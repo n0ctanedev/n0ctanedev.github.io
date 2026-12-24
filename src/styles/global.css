@@ -827,3 +827,9 @@ body:has(.main-frame) .sl-markdown-content > :first-child { margin-top: 0; }
 @media (hover: none), (pointer: coarse) {
   body, body * { cursor: auto !important; }
 }
+
+/* Starlight Blog hides its first content panel by default. Keep the shared
+   N0ctane page hero visible on the blog index and blog-derived pages. */
+body:has([data-blog-page]) .content-panel:first-of-type {
+  display: block !important;
+}
