@@ -230,6 +230,7 @@ body:has(.main-frame) .site-footer { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
 body:has(.main-frame) .main-frame { padding-bottom: 0; }
 body:has(.main-frame) .content-panel { padding-bottom: 0; }
 body:has(.main-frame) .sl-markdown-content > :last-child { margin-bottom: 0; }
+body:has(.portfolio-home) .home-contact { margin-bottom: clamp(2rem, 4vw, 3rem); }
 
 /* The home route deliberately breaks out of Starlight's article width so the
    recovered original hero remains viewport-sized and visually unchanged. */
@@ -482,7 +483,7 @@ html[data-theme="light"] .portfolio-home__hero [data-hero-overlay] {
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  margin-bottom: clamp(4rem, 8vw, 7rem);
+  margin-bottom: clamp(2rem, 4vw, 3rem);
   padding: clamp(1.6rem, 4vw, 3rem);
   border: 1px solid var(--site-border);
   border-radius: 1.35rem;
@@ -1011,6 +1012,11 @@ body:has(.main-frame) .sl-markdown-content .project-grid > * {
   grid-column: auto;
   grid-row: auto;
 }
+body:has(.main-frame) .sl-markdown-content .card-grid > :first-child,
+body:has(.main-frame) .sl-markdown-content [class*="card-grid"] > :first-child {
+  grid-column: auto;
+  grid-row: auto;
+}
 
 /* Full-bleed background transitions should never flash a mismatched theme. */
 html { background-color: var(--site-bg); }
@@ -1098,7 +1104,7 @@ body:has(.main-frame) .sl-markdown-content > :first-child { margin-top: 0; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: .6rem; }
   .project-grid { grid-template-columns: 1fr; }
   .project-card { min-height: 20rem; }
-  .home-contact { margin-bottom: 4rem; }
+  .home-contact { margin-bottom: 2rem; }
   .page-hero { margin-bottom: 2.4rem; }
   .page-hero__title {
     max-width: 100%;
