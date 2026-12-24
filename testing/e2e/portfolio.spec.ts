@@ -86,12 +86,17 @@ test("reduced motion disables the original glitch animation without hiding text"
   expect(animationName).toBe("none");
 });
 
-test("the native header remains usable on a narrow viewport", async ({ page }) => {
+test("native mobile menu exposes the Starlight-N0ct theme controls", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const header = page.locator("header.header");
-  await expect(header).toBeVisible();
-  await expect(header.locator("[data-n0ct-theme-control]")).toBeVisible();
+  await expect(page.locator("header.header")).toBeVisible();
+  const menu = page.locator(".sl-menu-button");
+  await expect(menu).toBeVisible();
+  await menu.click();
+  const mobileTheme = page.locator("#starlight__sidebar [data-n0ct-theme-control]");
+  await expect(mobileTheme).toBeVisible();
+  await mobileTheme.locator("[data-n0ct-theme-select]").selectOption("soft");
+  await expect(page.locator("html")).toHaveAttribute("data-n0ct-theme", "soft");
   const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(pageWidth).toBeLessThanOrEqual(390);
 });
