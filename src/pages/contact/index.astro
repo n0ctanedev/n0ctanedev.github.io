@@ -1,0 +1,19 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import PageHero from "../../components/PageHero.astro";
+---
+
+<SiteLayout title="Contact" description="Public contact routes and project links for N0ctane.">
+  <section class="content-page section-wrap">
+    <PageHero title="Get in touch" eyebrow="CONTACT" description="The best way to reach me about code, collaboration, or a project is through a public channel." />
+    <div class="contact-card">
+      <p class="section-kicker">PUBLIC CHANNELS</p>
+      <h2>Let’s connect.</h2>
+      <p>For project questions, ideas, bugs, or collaboration, open a discussion or issue in the relevant repository. You can also find my public profile on GitHub.</p>
+      <div class="contact-card__links">
+        <a class="button button--primary" href="https://github.com/n0ctanedev" target="_blank" rel="noreferrer">GitHub profile ↗</a>
+        <a class="button button--quiet" href="/projects/">Browse projects</a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>
