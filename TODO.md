@@ -28,10 +28,10 @@
 
 ## Phase 4 — validation
 
-- [ ] Run lint and typecheck.
-- [ ] Run the static production build.
-- [ ] Run browser smoke tests on Home, About, Projects, Blog, and Contact.
-- [ ] Verify all three palettes in light and dark modes.
+- [x] Run lint and typecheck.
+- [x] Run the static production build.
+- [x] Run browser smoke tests on Home, About, Projects, Blog, and Contact.
+- [x] Verify all three palettes in light and dark modes.
 - [ ] Verify keyboard navigation, reduced motion, and native cursor fallbacks.
 - [ ] Confirm GitHub Pages workflow and deployment artifact.
-- [ ] Open a pull request with an accurate implementation and validation summary.
+- [x] Open a pull request with an accurate implementation and validation summary.
