@@ -1,38 +1,33 @@
 import { expect, test } from "@playwright/test";
 
 const routes = [
-  { path: "/", heading: "N0ctane" },
-  { path: "/about/", heading: "About me" },
-  { path: "/projects/", heading: "Projects" },
-  { path: "/projects/starlight-n0ct/", heading: "Starlight-N0ct" },
-  { path: "/projects/n0metry/", heading: "N0metry" },
-  { path: "/projects/memory-n0tes/", heading: "Memory-N0tes" },
-  { path: "/projects/n0ctos/", heading: "N0ctOS" },
-  { path: "/blog/", heading: "Blog" },
-  { path: "/contact/", heading: "Get in touch" },
+  { path: "/", title: "N0ctane", hero: ".portfolio-home__hero .glitch-wrapper" },
+  { path: "/about/", title: "About me", hero: ".page-hero .glitch-wrapper" },
+  { path: "/projects/", title: "Projects", hero: ".page-hero .glitch-wrapper" },
+  { path: "/projects/starlight-n0ct/", title: "Starlight-N0ct", hero: ".page-hero .glitch-wrapper" },
+  { path: "/projects/n0metry/", title: "N0metry", hero: ".page-hero .glitch-wrapper" },
+  { path: "/projects/memory-n0tes/", title: "Memory-N0tes", hero: ".page-hero .glitch-wrapper" },
+  { path: "/projects/n0ctos/", title: "N0ctOS", hero: ".page-hero .glitch-wrapper" },
+  { path: "/blog/", title: "Blog", hero: ".page-hero .glitch-wrapper" },
+  { path: "/contact/", title: "Get in touch", hero: ".page-hero .glitch-wrapper" },
 ];
 
 for (const route of routes) {
-  test(`renders ${route.path}`, async ({ page }) => {
+  test(`renders ${route.path} with the shared hero treatment`, async ({ page }) => {
     await page.goto(route.path);
-    await expect(page.locator(".site-header")).toBeVisible();
+    await expect(page.locator("header.header")).toBeVisible();
     await expect(page.locator("main")).toBeVisible();
-    await expect(page.locator("h1").first()).toContainText(route.heading);
-    const hero = route.path === "/"
-      ? page.locator(".home-hero .glitch-text")
-      : page.locator(".page-hero .glitch-text");
-    await expect(hero).toBeVisible();
+    await expect(page.locator(route.hero)).toBeVisible();
+    await expect(page.locator(route.hero)).toContainText(route.title);
   });
 }
 
-test("global navigation exposes the portfolio routes", async ({ page }) => {
+test("the native Starlight-N0ct header exposes search and theme controls", async ({ page }) => {
   await page.goto("/");
-  const navigation = page.getByRole("navigation", { name: "Main navigation" });
-  await expect(navigation.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
-  await expect(navigation.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about/");
-  await expect(navigation.getByRole("link", { name: "Projects" })).toHaveAttribute("href", "/projects/");
-  await expect(navigation.getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog/");
-  await expect(navigation.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact/");
+  const header = page.locator("header.header");
+  await expect(header.getByRole("button", { name: /search/i })).toBeVisible();
+  await expect(header.locator("[data-n0ct-theme-select]")).toBeVisible();
+  await expect(header.locator("[data-n0ct-mode-toggle]")).toBeVisible();
 });
 
 test("all palettes support independent light and dark appearances", async ({ page }) => {
@@ -47,25 +42,42 @@ test("all palettes support independent light and dark appearances", async ({ pag
   }
 });
 
-test("mobile navigation can be opened and closed", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test("the original hero parallax and CSS cursor pack are active", async ({ page }) => {
   await page.goto("/");
-  const menu = page.getByRole("button", { name: "Toggle navigation" });
-  const navigation = page.getByRole("navigation", { name: "Main navigation" });
-  await menu.click();
-  await expect(menu).toHaveAttribute("aria-expanded", "true");
-  await expect(navigation.getByRole("link", { name: "About" })).toBeVisible();
-  await navigation.getByRole("link", { name: "About" }).click();
-  await expect(menu).toHaveAttribute("aria-expanded", "false");
-  await expect(page).toHaveURL(/\/about\/$/);
+  const cursor = await page.locator("body").evaluate((element) => getComputedStyle(element).cursor);
+  const linkCursor = await page.getByRole("link", { name: "A little more about me" }).evaluate((element) => getComputedStyle(element).cursor);
+  await expect(page.locator(".portfolio-home__hero canvas")).toBeVisible();
+  expect(cursor).toContain("default-dark.svg");
+  expect(linkCursor).toContain("hand-dark.svg");
+
+  await page.locator("[data-n0ct-mode-toggle]").click();
+  const lightCursor = await page.locator("body").evaluate((element) => getComputedStyle(element).cursor);
+  expect(lightCursor).toContain("default-light.svg");
 });
 
-test("reduced motion disables the animated glitch overlay", async ({ page }) => {
+test("native cursor falls back on coarse pointers", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator(".home-hero .glitch-text")).toBeVisible();
-  const animationName = await page.locator(".home-hero .glitch-text").evaluate((element) => {
-    return getComputedStyle(element, "::before").animationName;
-  });
+  const cursor = await page.locator("body").evaluate((element) => getComputedStyle(element).cursor);
+  expect(cursor).toBe("auto");
+});
+
+test("reduced motion disables the original glitch animation without hiding text", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const hero = page.locator(".portfolio-home__hero .glitch-wrapper");
+  await expect(hero).toBeVisible();
+  const animationName = await hero.evaluate((element) => getComputedStyle(element, "::before").animationName);
   expect(animationName).toBe("none");
+});
+
+test("the native header remains usable on a narrow viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const header = page.locator("header.header");
+  await expect(header).toBeVisible();
+  await expect(header.locator("[data-n0ct-theme-control]")).toBeVisible();
+  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(pageWidth).toBeLessThanOrEqual(390);
 });
