@@ -20,7 +20,8 @@
     "astro": "^7.4.12",
     "starlight-blog": "^0.30.2",
     "@fontsource-variable/space-grotesk": "^5.2.6",
-    "@fontsource/space-mono": "^5.2.6"
+    "@fontsource/space-mono": "^5.2.6",
+    "@iconify-json/lucide": "^1.2.155"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
