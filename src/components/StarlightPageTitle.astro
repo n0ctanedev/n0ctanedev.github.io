@@ -4,6 +4,7 @@ import PageHero from "./PageHero.astro";
 const route = Astro.locals.starlightRoute;
 const title = route.entry.data.title;
 const description = route.entry.data.description ?? "";
+const isHome = Astro.url.pathname === "/";
 ---
 
-<PageHero id="_top" title={title} eyebrow="N0CTANE / PORTFOLIO" description={description} />
+{!isHome && <PageHero id="_top" title={title} eyebrow="N0CTANE / PORTFOLIO" description={description} />}
