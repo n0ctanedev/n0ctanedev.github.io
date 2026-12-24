@@ -6,7 +6,7 @@ A polished developer portfolio with an editorial, technical, cyber-inspired char
 
 ## Information architecture
 
-- `/`: landing page with the original centered "I [character] AM / N0ctane" hero, selected work, and contact CTA.
+- `/`: landing page with the original centered "I [character] AM / N0ctane" hero, a three-lane work showcase, selected projects, and contact CTA.
 - `/about/`: concise biography and public profile links.
 - `/projects/`: selected work index.
 - `/projects/starlight-n0ct/`, `/projects/n0metry/`, `/projects/memory-n0tes/`, `/projects/n0ctos/`: one concise summary page per selected project.
@@ -16,7 +16,7 @@ A polished developer portfolio with an editorial, technical, cyber-inspired char
 ## Shared components
 
 - Native Starlight-N0ct header; do not override it with a custom site navbar.
-- `PortfolioHero`: source-preserved original hero component with its exact layout-measurement logic, original glitch/flicker, pointer parallax, and animated canvas hex field.
+- `PortfolioHero`: source-preserved original hero component with its exact layout-measurement logic, original glitch/flicker, pointer parallax, and animated canvas hex field. Its city artwork switches between the paired dark and light backgrounds.
 - `GlitchText`: source-preserved reusable original text effect, reused for the landing hero and every page title.
 - `PageHero`: shared Starlight page-heading wrapper around the original GlitchText.
 - `SiteFooter`: full-viewport-width footer; inner content aligns to the page grid.
@@ -27,7 +27,7 @@ Palettes are derived from the N0ctane character artwork: teal/cyan, violet, deep
 
 - **Soft**: muted, low-stimulation, Catppuccin-adjacent feel; softer surfaces and restrained accents.
 - **N0ctane**: balanced brand palette; teal and violet are visible without constant glow on supporting UI.
-- **Overdrive**: high-saturation neon teal/violet with stronger accent contrast and selective glow.
+- **Overdrive**: high-saturation neon teal/violet with stronger accent contrast and selective glow. This is the default palette.
 
 Palette and appearance mode are independent. Persist the pair through Starlight-N0ct's theme preference contract: `data-theme`, `data-n0ct-theme`, and `data-n0ct-code-theme`.
 
@@ -47,7 +47,7 @@ Use locally vendored Pixelarticons SVG artwork through CSS `cursor: url()` rules
 ## Motion and input
 
 - Preserve original glitch animation, neon flicker, and mouse parallax in the default experience.
-- Honor `prefers-reduced-motion` without hiding or shifting the content.
+- Honor `prefers-reduced-motion` without hiding or shifting the content; JavaScript-disabled pages must remain fully visible.
 - Cursor artwork is static CSS imagery; no cursor-following animation.
 - Preserve normal native behavior on touch/coarse-pointer devices.
 
@@ -57,3 +57,10 @@ Use locally vendored Pixelarticons SVG artwork through CSS `cursor: url()` rules
 - Project entries use the selected repository README or official project site. Include status and links; do not imply unfinished work is complete.
 - Blog has no seeded or fabricated posts.
 - Contact links must point to real public destinations. Do not invent an email address or social account.
+
+
+## Homepage experience
+
+The homepage keeps the original character/title composition as its visual anchor. The shared Starlight page title must not appear above it. Under the hero, the page uses three factual project lanes (web systems, Linux desktop, and learning tools) before the full selected-project grid. All card collections use consistent tracks and equal sizing.
+
+A short branded loader covers the initial asset/font hand-off and is bounded by a fallback. Interior pages use compact footer spacing; short pages must not be stretched by large viewport-based minimum heights.
