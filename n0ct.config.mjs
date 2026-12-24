@@ -16,7 +16,7 @@ const config = {
     basePath: false,
     announcement: false,
     kbd: false,
-    llmsTxt: {},
+    llmsTxt: false,
     scrollToTop: {},
     llmActions: false,
     sidebarSwipe: false,
@@ -43,7 +43,10 @@ const config = {
       Footer: "./src/components/SiteFooter.astro",
     },
     customCss: ["./src/styles/global.css"],
-    head: [\n      { tag: "link", attrs: { rel: "stylesheet", href: "/vendor/dotify/core.css" } },\n      { tag: "link", attrs: { rel: "stylesheet", href: "/vendor/dotify/n0ctane-overrides.css" } },\n    ],
+    head: [
+      { tag: "link", attrs: { rel: "stylesheet", href: "/vendor/dotify/core.css" } },
+      { tag: "link", attrs: { rel: "stylesheet", href: "/vendor/dotify/n0ctane-overrides.css" } },
+    ],
     pagefind: true,
   },
 
