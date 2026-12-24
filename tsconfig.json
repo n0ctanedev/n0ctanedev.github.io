@@ -6,7 +6,6 @@
   ],
   "exclude": [
     "dist",
-    "node_modules",
-    "src/components/neonblade-ui/**"
+    "node_modules"
   ]
 }
