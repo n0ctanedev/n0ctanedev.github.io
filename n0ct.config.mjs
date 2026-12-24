@@ -5,6 +5,7 @@ const config = {
   title: "N0ctane",
   description: "A portfolio of software, Linux, and interface projects.",
   favicon: "/favicon.svg",
+  shareButton: true,
   versioning: false,
 
   sidebar: {
