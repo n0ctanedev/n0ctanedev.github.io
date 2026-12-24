@@ -43,7 +43,7 @@ const config = {
       Footer: "./src/components/SiteFooter.astro",
     },
     customCss: ["./src/styles/global.css"],
-    head: [{ tag: "link", attrs: { rel: "stylesheet", href: "/vendor/dotify/core.css" } }],
+    head: [\n      { tag: "link", attrs: { rel: "stylesheet", href: "/vendor/dotify/core.css" } },\n      { tag: "link", attrs: { rel: "stylesheet", href: "/vendor/dotify/n0ctane-overrides.css" } },\n    ],
     pagefind: true,
   },
 
