@@ -181,6 +181,7 @@ test("the static hero hex grid does not run an idle animation loop", async ({ pa
 test("all portfolio routes stay inside the viewport at critical responsive widths", async ({
   page,
 }) => {
+  test.setTimeout(120_000);
   const widths = [320, 360, 390, 430, 680, 681, 768, 860, 861, 1024, 1440, 1920];
 
   for (const width of widths) {
@@ -191,6 +192,9 @@ test("all portfolio routes stay inside the viewport at critical responsive width
 
     for (const route of routes) {
       await page.goto(route.path);
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
       const metrics = await page.evaluate(() => {
         const width = window.innerWidth;
         const header = document.querySelector("header.header")?.getBoundingClientRect();
@@ -207,6 +211,9 @@ test("all portfolio routes stay inside the viewport at critical responsive width
             element.scrollWidth > element.clientWidth + 2
           );
         }).length;
+        const overflowingHeroLines = Array.from(
+          document.querySelectorAll<HTMLElement>("[data-hero-line]"),
+        ).filter((element) => element.scrollWidth > element.clientWidth + 4).length;
 
         return {
           viewportWidth: width,
@@ -220,6 +227,7 @@ test("all portfolio routes stay inside the viewport at critical responsive width
           titleLeft: title?.left ?? 0,
           titleRight: title?.right ?? width,
           overflowingHeadings,
+          overflowingHeroLines,
         };
       });
 
@@ -239,6 +247,7 @@ test("all portfolio routes stay inside the viewport at critical responsive width
       expect(metrics.titleLeft, `${route.path} title starts outside the viewport`).toBeGreaterThanOrEqual(-1);
       expect(metrics.titleRight, `${route.path} title ends outside the viewport`).toBeLessThanOrEqual(metrics.viewportWidth + 1);
       expect(metrics.overflowingHeadings, `${route.path} has a clipped page title`).toBe(0);
+      expect(metrics.overflowingHeroLines, `${route.path} has a clipped home hero line`).toBe(0);
     }
   }
 });
