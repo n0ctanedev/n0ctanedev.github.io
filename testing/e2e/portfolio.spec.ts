@@ -102,3 +102,131 @@ test("native mobile menu exposes the Starlight-N0ct theme controls", async ({ pa
   const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(pageWidth).toBeLessThanOrEqual(390);
 });
+
+
+test("the measured hero waits for the custom font and character artwork", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    await document.fonts.load('100px "Circuit Forem"');
+    await document.fonts.ready;
+  });
+
+  const metrics = await page.evaluate(() => {
+    const box = document.querySelector(".portfolio-home__hero [data-hero-line='top']")?.parentElement;
+    const top = document.querySelector<HTMLElement>("[data-hero-line='top']");
+    const bottom = document.querySelector<HTMLElement>("[data-hero-line='bottom']");
+    const image = document.querySelector<HTMLImageElement>(
+      "[data-hero-measurement='top'] img",
+    );
+
+    return {
+      fontLoaded: document.fonts.check('100px "Circuit Forem"'),
+      imageLoaded: Boolean(image?.complete && image.naturalWidth > 0),
+      boxWidth: box?.getBoundingClientRect().width ?? 0,
+      topWidth: top?.scrollWidth ?? Number.POSITIVE_INFINITY,
+      topClientWidth: top?.clientWidth ?? 0,
+      bottomWidth: bottom?.scrollWidth ?? Number.POSITIVE_INFINITY,
+      bottomClientWidth: bottom?.clientWidth ?? 0,
+      topFontSize: Number.parseFloat(top ? getComputedStyle(top).fontSize : "0"),
+      bottomFontSize: Number.parseFloat(
+        bottom ? getComputedStyle(bottom).fontSize : "0",
+      ),
+    };
+  });
+
+  expect(metrics.fontLoaded).toBe(true);
+  expect(metrics.imageLoaded).toBe(true);
+  expect(metrics.boxWidth).toBeGreaterThan(0);
+  expect(metrics.topFontSize).toBeGreaterThan(0);
+  expect(metrics.bottomFontSize).toBeGreaterThan(0);
+  expect(metrics.topWidth).toBeLessThanOrEqual(metrics.topClientWidth + 1);
+  expect(metrics.bottomWidth).toBeLessThanOrEqual(metrics.bottomClientWidth + 1);
+});
+
+test("the static hero hex grid does not run an idle animation loop", async ({ page }) => {
+  await page.addInitScript(() => {
+    const nativeRequestAnimationFrame = window.requestAnimationFrame.bind(window);
+    let scheduled = 0;
+    Object.defineProperty(window, "__portfolioRafCount", {
+      configurable: true,
+      get: () => scheduled,
+    });
+    window.requestAnimationFrame = (callback) => {
+      scheduled += 1;
+      return nativeRequestAnimationFrame(callback);
+    };
+  });
+
+  await page.goto("/");
+  await expect(page.locator(".portfolio-home__hero canvas")).toBeVisible();
+  await page.waitForTimeout(250);
+  const firstCount = await page.evaluate(
+    () => (window as Window & { __portfolioRafCount?: number }).__portfolioRafCount ?? 0,
+  );
+  await page.waitForTimeout(250);
+  const secondCount = await page.evaluate(
+    () => (window as Window & { __portfolioRafCount?: number }).__portfolioRafCount ?? 0,
+  );
+
+  expect(secondCount).toBe(firstCount);
+});
+
+test("all portfolio routes stay inside the viewport at critical responsive widths", async ({
+  page,
+}) => {
+  const widths = [320, 360, 390, 430, 680, 681, 768, 860, 861, 1024, 1440, 1920];
+
+  for (const width of widths) {
+    await page.setViewportSize({
+      width,
+      height: width < 700 ? 844 : 960,
+    });
+
+    for (const route of routes) {
+      await page.goto(route.path);
+      const metrics = await page.evaluate(() => {
+        const width = window.innerWidth;
+        const header = document.querySelector("header.header")?.getBoundingClientRect();
+        const footer = document.querySelector(".site-footer")?.getBoundingClientRect();
+        const title = document.querySelector(".page-hero__title")?.getBoundingClientRect();
+        const overflowingHeadings = Array.from(
+          document.querySelectorAll(".page-hero__title"),
+        ).filter((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.left < -1 || rect.right > width + 1;
+        }).length;
+
+        return {
+          viewportWidth: width,
+          documentWidth: document.documentElement.scrollWidth,
+          bodyWidth: document.body.scrollWidth,
+          headerLeft: header?.left ?? Number.NEGATIVE_INFINITY,
+          headerRight: header?.right ?? Number.POSITIVE_INFINITY,
+          footerLeft: footer?.left ?? Number.NEGATIVE_INFINITY,
+          footerRight: footer?.right ?? Number.POSITIVE_INFINITY,
+          footerWidth: footer?.width ?? 0,
+          titleLeft: title?.left ?? 0,
+          titleRight: title?.right ?? width,
+          overflowingHeadings,
+        };
+      });
+
+      expect(
+        metrics.documentWidth,
+        `${route.path} at ${width}px has document overflow`,
+      ).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+      expect(
+        metrics.bodyWidth,
+        `${route.path} at ${width}px has body overflow`,
+      ).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+      expect(metrics.headerLeft, `${route.path} header starts outside the viewport`).toBeGreaterThanOrEqual(-1);
+      expect(metrics.headerRight, `${route.path} header ends outside the viewport`).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+      expect(metrics.footerLeft, `${route.path} footer does not reach the left viewport edge`).toBeGreaterThanOrEqual(-1);
+      expect(metrics.footerRight, `${route.path} footer does not reach the right viewport edge`).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+      expect(metrics.footerWidth, `${route.path} footer is not full width`).toBeGreaterThanOrEqual(metrics.viewportWidth - 1);
+      expect(metrics.titleLeft, `${route.path} title starts outside the viewport`).toBeGreaterThanOrEqual(-1);
+      expect(metrics.titleRight, `${route.path} title ends outside the viewport`).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+      expect(metrics.overflowingHeadings, `${route.path} has a clipped page title`).toBe(0);
+    }
+  }
+});
