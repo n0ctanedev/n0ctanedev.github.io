@@ -40,7 +40,6 @@ const config = {
       Header: "./src/components/SiteHeader.astro",
       PageTitle: "./src/components/StarlightPageTitle.astro",
       Footer: "./src/components/SiteFooter.astro",
-      Sidebar: "./src/components/EmptySidebar.astro",
     },
     customCss: ["./src/styles/global.css"],
     pagefind: true,
