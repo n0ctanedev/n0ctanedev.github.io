@@ -1,0 +1,58 @@
+---
+import ThemeControls from "./ThemeControls.astro";
+import SiteSearch from "./SiteSearch.astro";
+import ShareButton from "./ShareButton.astro";
+
+const links = [
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about/" },
+  { label: "Projects", href: "/projects/" },
+  { label: "Blog", href: "/blog/" },
+  { label: "Contact", href: "/contact/" },
+];
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <a class="site-brand" href="/" aria-label="N0ctane home">
+    <span class="site-brand__mark">N<span>0</span></span>
+    <span class="site-brand__name">N0ctane</span>
+  </a>
+  <button class="site-header__menu" type="button" aria-expanded="false" aria-controls="site-navigation" data-menu-toggle>
+    <span class="sr-only">Toggle navigation</span>
+    <span></span><span></span>
+  </button>
+  <nav id="site-navigation" class="site-navigation" aria-label="Main navigation" data-navigation>
+    {links.map((link) => (
+      <a
+        href={link.href}
+        class:list={["site-navigation__link", currentPath === link.href || (link.href !== "/" && currentPath.startsWith(link.href)) ? "is-active" : ""]}
+        aria-current={currentPath === link.href ? "page" : undefined}
+      >
+        {link.label}
+      </a>
+    ))}
+  </nav>
+  <div class="site-header__tools">
+    <SiteSearch />
+    <ThemeControls />
+    <ShareButton />
+  </div>
+</header>
+
+<script>
+  const menuButton = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const navigation = document.querySelector<HTMLElement>("[data-navigation]");
+  if (menuButton && navigation && menuButton.dataset.bound !== "true") {
+    menuButton.dataset.bound = "true";
+    menuButton.addEventListener("click", () => {
+      const expanded = menuButton.getAttribute("aria-expanded") === "true";
+      menuButton.setAttribute("aria-expanded", String(!expanded));
+      navigation.classList.toggle("is-open", !expanded);
+    });
+    navigation.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
+      menuButton.setAttribute("aria-expanded", "false");
+      navigation.classList.remove("is-open");
+    }));
+  }
+</script>
