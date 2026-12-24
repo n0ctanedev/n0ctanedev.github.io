@@ -549,3 +549,10 @@ body:has(.main-frame) .sl-markdown-content .project-card h2 { margin: 1.6rem 0 .
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .glitch-text::before, .glitch-text::after { display: none; animation: none !important; }
 }
+
+
+/* Starlight Blog hides its first content panel by default; keep the shared
+   portfolio hero visible on the blog index and all blog-derived routes. */
+body:has([data-blog-page]) .content-panel:first-of-type {
+  display: block !important;
+}
