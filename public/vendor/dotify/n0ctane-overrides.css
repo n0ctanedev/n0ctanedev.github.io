@@ -1,0 +1,33 @@
+/* N0ctane's overrides for the locally vendored Dotify cursor pack. */
+:root[data-n0ct-theme][data-theme] {
+  --cursor-primary: var(--site-accent);
+  --cursor-primary-alpha: color-mix(in srgb, var(--site-accent) 42%, transparent);
+  --cursor-secondary: var(--site-secondary);
+  --cursor-secondary-alpha: color-mix(in srgb, var(--site-secondary) 42%, transparent);
+  --cursor-success: var(--site-accent);
+  --cursor-success-alpha: color-mix(in srgb, var(--site-accent) 36%, transparent);
+  --cursor-error: var(--site-warm);
+  --cursor-error-alpha: color-mix(in srgb, var(--site-warm) 36%, transparent);
+  --cursor-warning: var(--site-warm);
+  --cursor-warning-alpha: color-mix(in srgb, var(--site-warm) 32%, transparent);
+  --cursor-neutral: var(--site-muted);
+  --cursor-neutral-alpha: color-mix(in srgb, var(--site-muted) 32%, transparent);
+  --cursor-text: var(--site-text);
+  --cursor-text-inverse: var(--site-bg);
+  --cursor-border: color-mix(in srgb, var(--site-text) 38%, transparent);
+  --cursor-border-strong: color-mix(in srgb, var(--site-accent) 65%, transparent);
+  --cursor-shadow: color-mix(in srgb, var(--site-accent) 26%, transparent);
+  --cursor-dotify: linear-gradient(135deg, var(--site-accent), var(--site-secondary));
+  --cursor-dotify-solid: var(--site-accent);
+  --cursor-dotify-alpha: color-mix(in srgb, var(--site-secondary) 38%, transparent);
+}
+
+/* Dotify's stock active ring uses a fixed blue; keep it on the live palette. */
+.cursor.active::before {
+  border-color: var(--cursor-primary-alpha) !important;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor { display: none !important; }
+  * { cursor: auto !important; }
+}

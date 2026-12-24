@@ -1,0 +1,33 @@
+---
+import GlitchText from "./GlitchText.astro";
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  description?: string;
+  compact?: boolean;
+  as?: "h1" | "h2";
+  id?: string;
+}
+
+const {
+  title,
+  eyebrow,
+  description,
+  compact = false,
+  as = "h1",
+  id,
+} = Astro.props;
+const Heading = as;
+---
+
+<header class:list={["page-hero", compact && "page-hero--compact"]}>
+  {eyebrow && <p class="page-hero__eyebrow">{eyebrow}</p>}
+  <Heading id={id} class="page-hero__title">
+    <GlitchText text={title} mode="active" intensity="subtle" neon={false}>
+      {title}
+    </GlitchText>
+  </Heading>
+  {description && <p class="page-hero__description">{description}</p>}
+  <span class="page-hero__rule" aria-hidden="true"></span>
+</header>

@@ -1,5 +1,12 @@
 {
   "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+  "files": {
+    "ignore": [
+      "public/vendor/dotify/**",
+      "dist/**",
+      ".astro/**"
+    ]
+  },
   "organizeImports": {
     "enabled": true
   },
@@ -13,7 +20,7 @@
     "enabled": true,
     "indentStyle": "space",
     "indentWidth": 2,
-    "lineWidth": 80
+    "lineWidth": 100
   },
   "javascript": {
     "formatter": {

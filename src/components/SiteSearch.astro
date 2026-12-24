@@ -1,0 +1,124 @@
+---
+const searchLabel = "Search";
+---
+
+<div class="site-search" data-site-search>
+  <button class="icon-action site-search__trigger" type="button" data-open-search aria-label={searchLabel} title={searchLabel}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+    <span class="sr-only">Search</span>
+  </button>
+  <dialog class="site-search__dialog" data-search-dialog aria-label="Search this portfolio">
+    <div class="site-search__panel">
+      <div class="site-search__top">
+        <label for="site-search-input">Search this portfolio</label>
+        <button type="button" class="site-search__close" data-close-search>Esc</button>
+      </div>
+      <div class="site-search__input-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+        <input id="site-search-input" type="search" placeholder="Search projects, posts, and pages…" autocomplete="off" data-search-input />
+      </div>
+      <p class="site-search__status" role="status" aria-live="polite" data-search-status>Start typing to search.</p>
+      <ol class="site-search__results" data-search-results></ol>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  interface PagefindResult {
+    url: string;
+    meta?: { title?: string; description?: string };
+    excerpt?: string;
+  }
+  interface PagefindHit {
+    data: () => Promise<PagefindResult>;
+  }
+  interface PagefindApi {
+    init: () => Promise<void>;
+    search: (query: string) => Promise<{ results: PagefindHit[] }>;
+  }
+
+  const root = document.querySelector<HTMLElement>("[data-site-search]");
+  const trigger = root?.querySelector<HTMLButtonElement>("[data-open-search]");
+  const dialog = root?.querySelector<HTMLDialogElement>("[data-search-dialog]");
+  const input = root?.querySelector<HTMLInputElement>("[data-search-input]");
+  const status = root?.querySelector<HTMLElement>("[data-search-status]");
+  const results = root?.querySelector<HTMLOListElement>("[data-search-results]");
+  const close = root?.querySelector<HTMLButtonElement>("[data-close-search]");
+  if (root && trigger && dialog && input && status && results && close && root.dataset.bound !== "true") {
+    root.dataset.bound = "true";
+    let pagefind: PagefindApi | undefined;
+    let timer: number | undefined;
+    let request = 0;
+
+    const open = () => {
+      dialog.showModal();
+      input.focus();
+    };
+    const shut = () => {
+      dialog.close();
+      trigger.focus();
+    };
+    const getPagefind = async () => {
+      if (!pagefind) {
+        const pagefindModuleUrl = "/pagefind/pagefind.js";
+        const imported = await import(/* @vite-ignore */ pagefindModuleUrl);
+        pagefind = imported as PagefindApi;
+        await pagefind.init();
+      }
+      return pagefind;
+    };
+    const render = async (query: string) => {
+      const id = ++request;
+      results.replaceChildren();
+      if (!query.trim()) {
+        status.textContent = "Start typing to search.";
+        return;
+      }
+      status.textContent = "Searching…";
+      try {
+        const engine = await getPagefind();
+        const response = await engine.search(query.trim());
+        const pages = await Promise.all(response.results.slice(0, 8).map((hit) => hit.data()));
+        if (id !== request) return;
+        pages.forEach((page) => {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          const title = document.createElement("strong");
+          const description = document.createElement("span");
+          const safeUrl = new URL(page.url, window.location.origin);
+          if (safeUrl.origin !== window.location.origin) return;
+          link.href = safeUrl.pathname + safeUrl.search + safeUrl.hash;
+          title.textContent = page.meta?.title || "Untitled page";
+          description.textContent = page.meta?.description || "";
+          link.append(title, description);
+          item.append(link);
+          results.append(item);
+        });
+        status.textContent = pages.length ? `${pages.length} results` : "No matching pages.";
+      } catch {
+        status.textContent = "Search index is not available yet. Try again after the site finishes loading.";
+      }
+    };
+
+    trigger.addEventListener("click", open);
+    close.addEventListener("click", shut);
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) shut();
+    });
+    input.addEventListener("input", () => {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => void render(input.value), 140);
+    });
+    document.addEventListener("keydown", (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (dialog.open) shut();
+        else open();
+      }
+      if (event.key === "Escape" && dialog.open) shut();
+    });
+    close.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") shut();
+    });
+  }
+</script>
