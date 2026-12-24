@@ -65,7 +65,7 @@ const config = {
   },
 
   theme: {
-    defaultTheme: "n0ctane",
+    defaultTheme: "overdrive",
     themes: {
       soft: {
         label: "Soft",
