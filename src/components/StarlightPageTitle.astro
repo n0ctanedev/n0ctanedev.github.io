@@ -1,0 +1,10 @@
+---
+import PageHero from "./PageHero.astro";
+
+const route = (Astro.locals as any).starlightRoute;
+const entry = route?.entry?.data ?? {};
+const title = entry.title ?? "N0ctane";
+const description = entry.description ?? "";
+---
+
+<PageHero title={title} eyebrow="N0CTANE / PORTFOLIO" description={description} />
