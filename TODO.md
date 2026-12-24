@@ -10,20 +10,20 @@
 
 ## Phase 2 — framework and foundation
 
-- [ ] Replace the Vite entry point with Astro + Starlight-N0ct.
-- [ ] Configure root-domain static output and GitHub Pages deployment.
-- [ ] Add the new content collections and project routes.
-- [ ] Add shared portfolio layout, header, footer, search, share, and theme controls.
-- [ ] Replace the legacy repository guidance with this guide and DESIGN.md.
+- [x] Replace the Vite entry point with Astro + Starlight-N0ct.
+- [x] Configure root-domain static output and GitHub Pages deployment.
+- [x] Add the new content collections and project routes.
+- [x] Add shared portfolio layout, header, footer, search, share, and theme controls.
+- [x] Replace the legacy repository guidance with this guide and DESIGN.md.
 
 ## Phase 3 — portfolio experience
 
-- [ ] Build the responsive home hero with adaptive background art and custom hexagon field.
-- [ ] Extract GlitchText as a reusable component and use it on every page hero.
-- [ ] Build About/Bio and Contact pages using only verified public details.
-- [ ] Build project index and four project summary pages from their source READMEs.
-- [ ] Enable the Blog integration without fabricated posts.
-- [ ] Add Dotify locally with theme-token CSS overrides and reduced-motion/touch fallbacks.
+- [x] Build the responsive home hero with adaptive background art and custom hexagon field.
+- [x] Extract GlitchText as a reusable component and use it on every page hero.
+- [x] Build About/Bio and Contact pages using only verified public details.
+- [x] Build project index and four project summary pages from their source READMEs.
+- [x] Enable the Blog integration without fabricated posts.
+- [x] Add Dotify locally with theme-token CSS overrides and reduced-motion/touch fallbacks.
 - [ ] Remove unused NeonBlade UI code and the red debug outline.
 
 ## Phase 4 — validation
