@@ -13,6 +13,7 @@ const links = [
 const currentPath = Astro.url.pathname;
 ---
 
+<link rel="stylesheet" href="/vendor/dotify/core.css" />
 <header class="site-header">
   <a class="site-brand" href="/" aria-label="N0ctane home">
     <span class="site-brand__mark">N<span>0</span></span>
@@ -39,6 +40,7 @@ const currentPath = Astro.url.pathname;
     <ShareButton />
   </div>
 </header>
+<script is:inline src="/vendor/dotify/core.js" defer></script>
 
 <script>
   const menuButton = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
