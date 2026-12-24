@@ -25,9 +25,9 @@
 
 ## Validation
 
-- [ ] Run dependency installation.
-- [ ] Run Biome lint.
-- [ ] Run Astro typecheck.
-- [ ] Run static production build.
-- [ ] Run Playwright for all routes, native header, palettes, cursor URLs, touch fallback, reduced motion, and mobile overflow.
-- [ ] Open the review PR and report the exact CI result.
+- [x] Run dependency installation.
+- [x] Run Biome lint.
+- [x] Run Astro typecheck.
+- [x] Run static production build.
+- [x] Run Playwright for all routes, native header, palettes, cursor URLs, touch fallback, reduced motion, mobile menu, and footer width.
+- [x] Open the review PR and report the exact CI result.
