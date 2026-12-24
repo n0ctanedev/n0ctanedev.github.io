@@ -26,6 +26,7 @@ This repository is the personal portfolio for N0ctane. It is a portfolio first; 
 10. Keep all generated output static and deployable at the GitHub Pages domain root.
 11. Do not add fake project entries, fabricated blog posts, dummy links, or placeholder cards.
 12. Keep third-party cursor artwork's original license and attribution with the vendored assets.
+13. Complete the pull-request lifecycle by default: monitor the PR through CI, fix failing checks, and merge it into its target branch once the latest head has all required checks passing and GitHub reports it as mergeable. Do not leave a completed PR open. Never merge while required checks are pending or failing. Leave a PR open only when the user explicitly requests it or a repository policy/permission prevents merging; report the blocker clearly.
 
 ## Checks
 
