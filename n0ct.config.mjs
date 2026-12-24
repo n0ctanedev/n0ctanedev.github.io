@@ -38,15 +38,10 @@ const config = {
     sidebar: [],
     disable404Route: true,
     components: {
-      Header: "./src/components/SiteHeader.astro",
       PageTitle: "./src/components/StarlightPageTitle.astro",
       Footer: "./src/components/SiteFooter.astro",
     },
     customCss: ["./src/styles/global.css"],
-    head: [
-      { tag: "link", attrs: { rel: "stylesheet", href: "/vendor/dotify/core.css" } },
-      { tag: "link", attrs: { rel: "stylesheet", href: "/vendor/dotify/n0ctane-overrides.css" } },
-    ],
     pagefind: true,
   },
 
