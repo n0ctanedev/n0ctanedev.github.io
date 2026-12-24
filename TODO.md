@@ -42,5 +42,5 @@
 - [x] Add hero font/image readiness and reduced-motion regression tests.
 - [x] Add idle-canvas animation-frame regression test.
 - [x] Add full-route viewport checks at 320px, breakpoint edges, tablet, desktop, and wide desktop.
-- [ ] Run lint, typecheck, production build, and the expanded Playwright suite in CI.
-- [ ] Merge after every required check passes.
+- [x] Run lint, typecheck, production build, and the expanded Playwright suite in CI (18 Playwright tests passed; 108 route/viewport combinations).
+- [x] Merge after every required check passes.
