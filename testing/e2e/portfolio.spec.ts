@@ -18,6 +18,10 @@ for (const route of routes) {
     await expect(page.locator(".site-header")).toBeVisible();
     await expect(page.locator("main")).toBeVisible();
     await expect(page.locator("h1").first()).toContainText(route.heading);
+    const hero = route.path === "/"
+      ? page.locator(".home-hero .glitch-text")
+      : page.locator(".page-hero .glitch-text");
+    await expect(hero).toBeVisible();
   });
 }
 
@@ -31,12 +35,16 @@ test("global navigation exposes the portfolio routes", async ({ page }) => {
   await expect(navigation.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact/");
 });
 
-test("palette selection and appearance mode update the shared theme state", async ({ page }) => {
+test("all palettes support independent light and dark appearances", async ({ page }) => {
   await page.goto("/");
-  await page.locator("[data-n0ct-theme-select]").selectOption("soft");
-  await expect(page.locator("html")).toHaveAttribute("data-n0ct-theme", "soft");
-  await page.locator("[data-n0ct-mode-toggle]").click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  for (const palette of ["soft", "n0ctane", "overdrive"]) {
+    await page.locator("[data-n0ct-theme-select]").selectOption(palette);
+    await expect(page.locator("html")).toHaveAttribute("data-n0ct-theme", palette);
+    await page.locator("[data-n0ct-mode-toggle]").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.locator("[data-n0ct-mode-toggle]").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  }
 });
 
 test("mobile navigation can be opened and closed", async ({ page }) => {
