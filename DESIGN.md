@@ -2,57 +2,58 @@
 
 ## Direction
 
-A personal developer portfolio with an editorial, technical, cyber-inspired character. It must read as a polished portfolio rather than a documentation portal. Use Starlight-N0ct for the visual/token system, search, Markdown content, code frames, and Mermaid rendering where relevant; do not expose a documentation-style sidebar as the primary navigation.
+A polished developer portfolio with an editorial, technical, cyber-inspired character. It must feel like a personal portfolio rather than a documentation portal. Use Starlight-N0ct's native header, theme controls, search, share integration, footer slot, and semantic theme system.
 
 ## Information architecture
 
-- `/`: landing page and introduction.
+- `/`: landing page with the original centered "I [character] AM / N0ctane" hero, selected work, and contact CTA.
 - `/about/`: concise biography and public profile links.
 - `/projects/`: selected work index.
 - `/projects/starlight-n0ct/`, `/projects/n0metry/`, `/projects/memory-n0tes/`, `/projects/n0ctos/`: one concise summary page per selected project.
 - `/blog/`: blog listing and individual posts.
-- `/contact/`: minimal contact and public profile links.
-
-Global navigation: Home, About, Projects, Blog, Contact. Search, appearance/theme controls, and Share sit together at the right.
+- `/contact/`: minimal public contact routes.
 
 ## Shared components
 
-- `GlitchText`: framework-light, reusable text effect with active and hover modes, configurable channel colors, intensity, and speed.
-- `PageHero`: shared page introduction. Use it on the landing page, About, Projects, Blog, Contact, and project detail pages.
-- `SiteHeader`: one responsive global header shared by Astro and Starlight routes.
-- `ThemeControls`: palette selector plus independent light/dark toggle.
-- `ShareButton`: Web Share API with clipboard fallback.
-- `SiteFooter`: consistent footer and profile link.
+- Native Starlight-N0ct header; do not override it with a custom site navbar.
+- `PortfolioHero`: source-preserved original hero component with its exact layout-measurement logic, original glitch/flicker, pointer parallax, and animated canvas hex field.
+- `GlitchText`: source-preserved reusable original text effect, reused for the landing hero and every page title.
+- `PageHero`: shared Starlight page-heading wrapper around the original GlitchText.
+- `SiteFooter`: full-viewport-width footer; inner content aligns to the page grid.
 
 ## Palette system
 
-Palettes are derived from the supplied N0ctane character artwork: teal/cyan, violet, deep navy, and a restrained warm accent. Every palette defines its own light and dark colors.
+Palettes are derived from the N0ctane character artwork: teal/cyan, violet, deep navy, and a restrained warm accent. Every palette defines its own light and dark colors.
 
-- **Soft**: muted, low-stimulation, Catppuccin-adjacent feel; softer surfaces and restrained accents. Maintain readable text contrast.
-- **N0ctane**: balanced brand palette; teal and violet are visible but not constantly glowing.
+- **Soft**: muted, low-stimulation, Catppuccin-adjacent feel; softer surfaces and restrained accents.
+- **N0ctane**: balanced brand palette; teal and violet are visible without constant glow on supporting UI.
 - **Overdrive**: high-saturation neon teal/violet with stronger accent contrast and selective glow.
 
-Palette and appearance mode are independent. Persist the pair using the Starlight-N0ct theme preference contract: `data-theme`, `data-n0ct-theme`, and `data-n0ct-code-theme`.
+Palette and appearance mode are independent. Persist the pair through Starlight-N0ct's theme preference contract: `data-theme`, `data-n0ct-theme`, and `data-n0ct-code-theme`.
+
+## Cursor
+
+Use locally vendored Pixelarticons SVG artwork through CSS `cursor: url()` rules for default, pointer/hand, text, and move states. Include the source license and attribution. Never create a DOM follower or a script that tracks pointer position. Keep native fallbacks for coarse/touch input and unsupported cursor states.
 
 ## Visual language
 
-- Use the supplied `hero-dark.png` and `hero-light.png` as mode-specific hero backdrops.
-- Keep `N0ctane-sitting.png` and the Circuit Forem font.
-- Build the hexagon field locally; do not import NeonBlade's Hexagons component.
-- Cards use layered surfaces, thin tokenized borders, and restrained accent details.
-- Use generous whitespace, clear hierarchy, and readable line lengths.
+- Keep the original hero's exact original layout and image placement; do not substitute a two-column hero.
+- Preserve `N0ctane-sitting.png`, `hero-dark.png`, and the Circuit Forem font.
+- Use a restrained surface/border system, careful spacing, clear type hierarchy, and generous whitespace.
+- Cards should have strong hierarchy and subtle depth, not excessive glow.
 - Keep layouts responsive from narrow mobile screens through wide desktop screens.
+- The site footer spans the viewport edge-to-edge.
 
 ## Motion and input
 
-- Use the glitch effect sparingly: subtle by default on page heroes, more expressive only when requested by a component prop or the active Overdrive palette.
-- Do not use continuous flicker as a default.
-- Respect reduced-motion preferences and keep all content legible when animation is disabled.
-- Dotify cursor visuals are locally vendored and recolored through CSS variables. Preserve the native cursor on touch/coarse-pointer devices and reduced-motion settings.
+- Preserve original glitch animation, neon flicker, and mouse parallax in the default experience.
+- Honor `prefers-reduced-motion` without hiding or shifting the content.
+- Cursor artwork is static CSS imagery; no cursor-following animation.
+- Preserve normal native behavior on touch/coarse-pointer devices.
 
 ## Content rules
 
-- About content should stay minimal and draw only from public profile information and verified project context.
+- About content stays minimal and draws only from public profile information and verified project context.
 - Project entries use the selected repository README or official project site. Include status and links; do not imply unfinished work is complete.
-- Blog has no seeded or fabricated posts. It should be ready for real posts.
+- Blog has no seeded or fabricated posts.
 - Contact links must point to real public destinations. Do not invent an email address or social account.

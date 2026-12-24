@@ -3,12 +3,21 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <a class="site-footer__brand" href="/">N0ctane<span>._.Dev</span></a>
-  <p>Building tools, interfaces, and Linux experiences.</p>
-  <div class="site-footer__links">
-    <a href="https://github.com/n0ctanedev" target="_blank" rel="noreferrer">GitHub</a>
-    <a href="/projects/">Projects</a>
-    <a href="/contact/">Contact</a>
+  <div class="site-footer__inner">
+    <div class="site-footer__identity">
+      <a class="site-footer__brand" href="/" aria-label="N0ctane home">N0ctane<span>._.Dev</span></a>
+      <p>Building tools, interfaces, and Linux experiences.</p>
+    </div>
+    <nav class="site-footer__links" aria-label="Footer navigation">
+      <a href="/about/">About</a>
+      <a href="/projects/">Projects</a>
+      <a href="/blog/">Blog</a>
+      <a href="/contact/">Contact</a>
+      <a href="https://github.com/n0ctanedev" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </nav>
+    <div class="site-footer__bottom">
+      <small>© {year} N0ctane. All rights reserved.</small>
+      <span>Designed and built with Astro + Starlight-N0ct.</span>
+    </div>
   </div>
-  <small>© {year} N0ctane. Built with Astro and Starlight-N0ct.</small>
 </footer>

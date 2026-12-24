@@ -1,37 +1,33 @@
-# Portfolio migration checklist
+# Portfolio visual-fidelity pass
 
-## Phase 1 — approved scope
+## Approved direction
 
-- [x] Confirm portfolio routes and global navigation.
-- [x] Confirm project selection and ordering.
-- [x] Confirm adaptive hero art and palette direction.
-- [x] Confirm shared GlitchText hero requirement.
-- [x] Confirm replacement of legacy project guidance.
+- [x] Keep the portfolio routes and four selected projects.
+- [x] Keep the three named N0ctane palettes with light/dark appearance.
+- [x] Use the original centered "I [character] AM / N0ctane" home hero, not a redesigned two-column hero.
+- [x] Use native Starlight-N0ct navigation; remove the custom navbar override.
+- [x] Use a CSS `cursor: url()` SVG pack, never a cursor follower component or script.
+- [x] Make the footer full viewport width.
 
-## Phase 2 — framework and foundation
+## Implementation
 
-- [x] Replace the Vite entry point with Astro + Starlight-N0ct.
-- [x] Configure root-domain static output and GitHub Pages deployment.
-- [x] Add the new content collections and project routes.
-- [x] Add shared portfolio layout, header, footer, search, share, and theme controls.
-- [x] Replace the legacy repository guidance with this guide and DESIGN.md.
+- [x] Restore the original responsive hero measurement/layout logic.
+- [x] Restore original GlitchText component and animation CSS.
+- [x] Restore original animated canvas Hexagons component.
+- [x] Preserve original 20px mouse parallax and character artwork.
+- [x] Reuse original GlitchText for page-title heroes.
+- [x] Move Home, About, Contact, and Projects index into Starlight content routes.
+- [x] Remove custom navbar, search, theme-picker, and layout components; use native N0ct header.
+- [x] Replace Dotify runtime with static CSS cursor artwork and MIT attribution.
+- [x] Remove obsolete Vite/React entry points, Dotify runtime assets, and old cursor script.
+- [x] Rebuild supporting page/card/footer styling and mobile layouts.
+- [x] Preserve all project summaries and the real blog integration.
 
-## Phase 3 — portfolio experience
+## Validation
 
-- [x] Build the responsive home hero with adaptive background art and custom hexagon field.
-- [x] Extract GlitchText as a reusable component and use it on every page hero.
-- [x] Build About/Bio and Contact pages using only verified public details.
-- [x] Build project index and four project summary pages from their source READMEs.
-- [x] Enable the Blog integration without fabricated posts.
-- [x] Add Dotify locally with theme-token CSS overrides and reduced-motion/touch fallbacks.
-- [x] Remove unused NeonBlade UI code and the red debug outline.
-
-## Phase 4 — validation
-
-- [x] Run lint and typecheck.
-- [x] Run the static production build.
-- [x] Run browser smoke tests on Home, About, Projects, Blog, and Contact.
-- [x] Verify all three palettes in light and dark modes.
-- [ ] Verify keyboard navigation, reduced motion, and native cursor fallbacks.
-- [ ] Confirm GitHub Pages workflow and deployment artifact.
-- [x] Open a pull request with an accurate implementation and validation summary.
+- [x] Run dependency installation.
+- [x] Run Biome lint.
+- [x] Run Astro typecheck.
+- [x] Run static production build.
+- [x] Run Playwright for all routes, native header, palettes, cursor URLs, touch fallback, reduced motion, mobile menu, and footer width.
+- [x] Open the review PR and report the exact CI result.

@@ -5,6 +5,7 @@ const config = {
   title: "N0ctane",
   description: "A portfolio of software, Linux, and interface projects.",
   favicon: "/favicon.svg",
+  shareButton: true,
   versioning: false,
 
   sidebar: {
@@ -35,18 +36,24 @@ const config = {
   },
 
   starlight: {
-    sidebar: [],
+    sidebar: [
+      {
+        label: "Portfolio",
+        items: [
+          { label: "Home", link: "/" },
+          { label: "About", link: "/about/" },
+          { label: "Projects", link: "/projects/" },
+          { label: "Blog", link: "/blog/" },
+          { label: "Contact", link: "/contact/" },
+        ],
+      },
+    ],
     disable404Route: true,
     components: {
-      Header: "./src/components/SiteHeader.astro",
       PageTitle: "./src/components/StarlightPageTitle.astro",
       Footer: "./src/components/SiteFooter.astro",
     },
     customCss: ["./src/styles/global.css"],
-    head: [
-      { tag: "link", attrs: { rel: "stylesheet", href: "/vendor/dotify/core.css" } },
-      { tag: "link", attrs: { rel: "stylesheet", href: "/vendor/dotify/n0ctane-overrides.css" } },
-    ],
     pagefind: true,
   },
 

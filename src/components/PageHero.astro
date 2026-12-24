@@ -1,5 +1,5 @@
 ---
-import GlitchText from "./GlitchText.astro";
+import GlitchText from "./GlitchText.tsx";
 
 interface Props {
   title: string;
@@ -24,7 +24,15 @@ const Heading = as;
 <header class:list={["page-hero", compact && "page-hero--compact"]}>
   {eyebrow && <p class="page-hero__eyebrow">{eyebrow}</p>}
   <Heading id={id} class="page-hero__title">
-    <GlitchText text={title} mode="active" intensity="subtle" neon={false}>
+    <GlitchText
+      client:load
+      text={title}
+      mode="active"
+      colorA="cyan"
+      colorB="cyan"
+      neon
+      neonFlicker
+    >
       {title}
     </GlitchText>
   </Heading>
