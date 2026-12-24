@@ -568,7 +568,9 @@ function HexCanvas({
     const render = () => {
       const bg = bgRef.current;
       if (!bg) {
-        rafRef.current = requestAnimationFrame(render);
+        if (animate && !document.hidden) {
+          rafRef.current = requestAnimationFrame(render);
+        }
         return;
       }
 
@@ -577,13 +579,17 @@ function HexCanvas({
         | OffscreenCanvasRenderingContext2D
         | null;
       if (!bgCtx) {
-        rafRef.current = requestAnimationFrame(render);
+        if (animate && !document.hidden) {
+          rafRef.current = requestAnimationFrame(render);
+        }
         return;
       }
 
       const { w: W, h: H } = logicalRef.current;
       if (W === 0 || H === 0) {
-        rafRef.current = requestAnimationFrame(render);
+        if (animate && !document.hidden) {
+          rafRef.current = requestAnimationFrame(render);
+        }
         return;
       }
 
