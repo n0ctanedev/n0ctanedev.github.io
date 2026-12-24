@@ -146,6 +146,7 @@ function buildGrid(
       vertMap.set(k, gVerts.length);
       gVerts.push({ x, y });
     }
+    // biome-ignore lint/style/noNonNullAssertion: the key is inserted immediately above.
     return vertMap.get(k)!;
   };
 
@@ -156,6 +157,7 @@ function buildGrid(
         row * vertSpacing + (col % 2 !== 0 ? vertSpacing / 2 : 0) + h / 2;
       const verts = flatTopVerts(cx, cy, r);
       cells.push({ cx, cy, verts });
+      // biome-ignore lint/complexity/noForEach: preserve the source component's original grid-builder sequence.
       verts.forEach(([x, y]) => getVert(x, y));
     }
   }
@@ -165,6 +167,7 @@ function buildGrid(
   const vteMap = new Map<number, Set<number>>();
 
   for (const cell of cells) {
+    // biome-ignore lint/style/noNonNullAssertion: all cell vertices were indexed in the preceding grid pass.
     const vIdxs = cell.verts.map(([x, y]) => vertMap.get(vKey(x, y))!);
     for (let i = 0; i < 6; i++) {
       const vi = vIdxs[i];
@@ -191,7 +194,9 @@ function buildGrid(
 
       if (!vteMap.has(vi)) vteMap.set(vi, new Set());
       if (!vteMap.has(vj)) vteMap.set(vj, new Set());
+      // biome-ignore lint/style/noNonNullAssertion: both adjacency sets are initialized above.
       vteMap.get(vi)!.add(eIdx);
+      // biome-ignore lint/style/noNonNullAssertion: both adjacency sets are initialized above.
       vteMap.get(vj)!.add(eIdx);
     }
   }
