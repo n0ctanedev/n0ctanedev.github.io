@@ -803,7 +803,11 @@ body:has(.main-frame) .sl-markdown-content > :first-child { margin-top: 0; }
   .project-card { min-height: 0; }
   .home-contact { margin-bottom: 4rem; }
   .page-hero { margin-bottom: 2.4rem; }
-  .page-hero__title { font-size: clamp(2.6rem, 13vw, 4.2rem); }
+  .page-hero__title {
+    max-width: 100%;
+    font-size: clamp(1.95rem, 9.5vw, 3.8rem);
+    text-wrap: balance;
+  }
   .content-page { padding-bottom: 4rem; }
   .contact-panel { padding: 1.4rem; }
   .project-facts { grid-template-columns: 1fr; }
