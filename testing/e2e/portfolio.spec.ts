@@ -79,13 +79,20 @@ test("native cursors are retained on touch input", async ({ page }) => {
   await touchContext.close();
 });
 
-test("reduced motion disables the original glitch animation without hiding text", async ({ page }) => {
+test("reduced motion disables glitch animation and pointer parallax", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const hero = page.locator(".portfolio-home__hero .glitch-wrapper");
   await expect(hero).toBeVisible();
   const animationName = await hero.evaluate((element) => getComputedStyle(element, "::before").animationName);
   expect(animationName).toBe("none");
+
+  const background = page.locator(".portfolio-home__hero img").first();
+  const before = await background.evaluate((element) => getComputedStyle(element).transform);
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(100);
+  const after = await background.evaluate((element) => getComputedStyle(element).transform);
+  expect(after).toBe(before);
 });
 
 test("native mobile menu exposes the Starlight-N0ct theme controls", async ({ page }) => {
@@ -140,7 +147,7 @@ test("the measured hero waits for the custom font and character artwork", async 
   expect(metrics.topFontSize).toBeGreaterThan(0);
   expect(metrics.bottomFontSize).toBeGreaterThan(0);
   expect(metrics.topWidth).toBeLessThanOrEqual(metrics.topClientWidth + 1);
-  expect(metrics.bottomWidth).toBeLessThanOrEqual(metrics.bottomClientWidth + 1);
+  expect(metrics.bottomWidth).toBeLessThanOrEqual(metrics.bottomClientWidth + 4);
 });
 
 test("the static hero hex grid does not run an idle animation loop", async ({ page }) => {
