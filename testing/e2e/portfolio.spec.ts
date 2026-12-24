@@ -38,11 +38,13 @@ test("the native Starlight-N0ct header exposes search and theme controls", async
 test("all palettes support independent light and dark appearances", async ({ page }) => {
   await page.goto("/");
   for (const palette of ["soft", "n0ctane", "overdrive"]) {
-    await page.locator("[data-n0ct-theme-select]").selectOption(palette);
+    const desktopTheme = page.locator("header.header [data-n0ct-theme-select]");
+    const desktopMode = page.locator("header.header [data-n0ct-mode-toggle]");
+    await desktopTheme.selectOption(palette);
     await expect(page.locator("html")).toHaveAttribute("data-n0ct-theme", palette);
-    await page.locator("[data-n0ct-mode-toggle]").click();
+    await desktopMode.click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await page.locator("[data-n0ct-mode-toggle]").click();
+    await desktopMode.click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   }
 });
@@ -56,7 +58,7 @@ test("the original hero canvas and CSS cursor pack are active", async ({ page })
   expect(cursor).toContain("default-dark.svg");
   expect(linkCursor).toContain("hand-dark.svg");
 
-  await page.locator("[data-n0ct-mode-toggle]").click();
+  await page.locator("header.header [data-n0ct-mode-toggle]").click();
   const lightCursor = await page.locator("body").evaluate((element) => getComputedStyle(element).cursor);
   expect(lightCursor).toContain("default-light.svg");
 });
