@@ -29,12 +29,34 @@ export default function PortfolioHero() {
   }, []);
 
   useEffect(() => {
-    compute();
+    let active = true;
+    const update = () => {
+      if (active) compute();
+    };
+
+    // The measured line contains both a custom font and a character image.
+    // Re-measure after both assets settle so the first fallback-font/image
+    // dimensions can never become the permanent hero size.
+    update();
     const box = boxRef.current;
     if (!box) return;
-    const ro = new ResizeObserver(compute);
+    const ro = new ResizeObserver(update);
     ro.observe(box);
-    return () => ro.disconnect();
+
+    const measurementImage = topRef.current?.querySelector("img");
+    measurementImage?.addEventListener("load", update, { once: true });
+
+    const fonts = document.fonts;
+    void fonts.load(`${BASE_FS}px "Circuit Forem"`).then(update, update);
+    void fonts.ready.then(update);
+    fonts.addEventListener("loadingdone", update);
+
+    return () => {
+      active = false;
+      ro.disconnect();
+      measurementImage?.removeEventListener("load", update);
+      fonts.removeEventListener("loadingdone", update);
+    };
   }, [compute]);
 
   useEffect(() => {
@@ -88,6 +110,7 @@ export default function PortfolioHero() {
               ref={topRef}
               aria-hidden
               className="absolute left-0 top-0"
+              data-hero-measurement="top"
               style={{
                 opacity: 0,
                 pointerEvents: "none",
@@ -112,6 +135,7 @@ export default function PortfolioHero() {
               ref={bottomRef}
               aria-hidden
               className="absolute left-0 top-0"
+              data-hero-measurement="bottom"
               style={{
                 opacity: 0,
                 pointerEvents: "none",
@@ -133,6 +157,7 @@ export default function PortfolioHero() {
             >
               <div
                 className="flex"
+                data-hero-line="top"
                 style={{
                   gap: "0.2em",
                   alignItems: "center",
@@ -152,6 +177,7 @@ export default function PortfolioHero() {
                 <span>AM</span>
               </div>
               <div
+                data-hero-line="bottom"
                 style={{
                   fontSize: bottomFS || BASE_FS,
                   fontFamily: "var(--font-circuit-forem)",
