@@ -36,6 +36,7 @@ const config = {
 
   starlight: {
     sidebar: [],
+    disable404Route: true,
     components: {
       Header: "./src/components/SiteHeader.astro",
       PageTitle: "./src/components/StarlightPageTitle.astro",
