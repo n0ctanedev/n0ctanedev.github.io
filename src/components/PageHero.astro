@@ -7,6 +7,7 @@ interface Props {
   description?: string;
   compact?: boolean;
   as?: "h1" | "h2";
+  id?: string;
 }
 
 const {
@@ -15,13 +16,14 @@ const {
   description,
   compact = false,
   as = "h1",
+  id,
 } = Astro.props;
 const Heading = as;
 ---
 
 <header class:list={["page-hero", compact && "page-hero--compact"]}>
   {eyebrow && <p class="page-hero__eyebrow">{eyebrow}</p>}
-  <Heading class="page-hero__title">
+  <Heading id={id} class="page-hero__title">
     <GlitchText text={title} mode="active" intensity="subtle" neon={false}>
       {title}
     </GlitchText>
