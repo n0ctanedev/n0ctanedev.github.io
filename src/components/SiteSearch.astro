@@ -33,6 +33,7 @@ const searchLabel = "Search";
     data: () => Promise<PagefindResult>;
   }
   interface PagefindApi {
+    init: () => Promise<void>;
     search: (query: string) => Promise<{ results: PagefindHit[] }>;
   }
 
@@ -59,8 +60,10 @@ const searchLabel = "Search";
     };
     const getPagefind = async () => {
       if (!pagefind) {
-        const imported = await import(/* @vite-ignore */ "/pagefind/pagefind.js");
+        const pagefindModuleUrl = "/pagefind/pagefind.js";
+        const imported = await import(/* @vite-ignore */ pagefindModuleUrl);
         pagefind = imported as PagefindApi;
+        await pagefind.init();
       }
       return pagefind;
     };
