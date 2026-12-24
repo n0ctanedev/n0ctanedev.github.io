@@ -297,7 +297,7 @@ test("the homepage uses one hero and switches between the paired city background
     oklchLightness !== undefined
       ? Number(oklchLightness) > 0.9
       : channels.length >= 3 && channels.slice(0, 3).every((channel) => channel > 200);
-  expect(isLightSurface, \`Light-mode dropdown should be white: \${optionBackground}\`).toBe(true);
+  expect(isLightSurface, "Light-mode dropdown should be white: " + optionBackground).toBe(true);
 });
 
 test("the loading screen dismisses and scroll reveals activate", async ({ page }) => {
