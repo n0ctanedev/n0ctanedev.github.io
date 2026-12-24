@@ -290,9 +290,9 @@ test("the homepage uses one hero and switches between the paired city background
 
   const optionBackground = await page.locator("header.header [data-n0ct-theme-select] option").first()
     .evaluate((element) => getComputedStyle(element).backgroundColor);
-  const channels = optionBackground.match(/[\\d.]+/g)?.map(Number) ?? [];
+  const channels = optionBackground.match(/\d+/g)?.map(Number) ?? [];
   expect(channels.length).toBeGreaterThanOrEqual(3);
-  expect(channels[0]).toBeGreaterThan(200);
+  expect(channels[0], `Light-mode dropdown should be white: ${optionBackground}`).toBeGreaterThan(200);
   expect(channels[1]).toBeGreaterThan(200);
   expect(channels[2]).toBeGreaterThan(200);
 });
