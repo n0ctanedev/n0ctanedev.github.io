@@ -58,5 +58,5 @@
 - [x] Replace cursor artwork with filled dark/light SVG variants.
 - [x] Style native dropdown options for the light appearance.
 - [x] Reduce the final content-to-footer gap.
-- [ ] Run lint, typecheck, production build, and expanded Playwright tests in CI.
-- [ ] Merge after the final PR head passes every required check.
+- [x] Run lint, typecheck, production build, and expanded Playwright tests in CI (22 passed, 0 failed; includes 108 route/viewport combinations).
+- [x] Merge after the final PR head passes every required check.
