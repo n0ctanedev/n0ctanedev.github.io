@@ -56,7 +56,7 @@ test("reduced motion disables the animated glitch overlay", async ({ page }) => 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator(".home-hero .glitch-text")).toBeVisible();
-  const animationName = await page.locator(".home-hero .glitch-text::before").evaluate((element) => {
+  const animationName = await page.locator(".home-hero .glitch-text").evaluate((element) => {
     return getComputedStyle(element, "::before").animationName;
   });
   expect(animationName).toBe("none");
