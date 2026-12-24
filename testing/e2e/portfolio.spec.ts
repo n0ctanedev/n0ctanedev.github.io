@@ -22,7 +22,8 @@ for (const route of routes) {
     const footer = await page.locator(".site-footer").boundingBox();
     const viewport = page.viewportSize();
     expect(footer).not.toBeNull();
-    expect(footer!.width).toBeGreaterThanOrEqual((viewport?.width ?? 0) - 1);
+    if (!footer) throw new Error("The footer has no layout box.");
+    expect(footer.width).toBeGreaterThanOrEqual((viewport?.width ?? 0) - 1);
   });
 }
 
@@ -63,7 +64,8 @@ test("the original hero canvas and CSS cursor pack are active", async ({ page })
 test("native cursors are retained on touch input", async ({ page }) => {
   const browser = page.context().browser();
   expect(browser).not.toBeNull();
-  const touchContext = await browser!.newContext({
+  if (!browser) throw new Error("The Playwright browser fixture is unavailable.");
+  const touchContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
     hasTouch: true,
