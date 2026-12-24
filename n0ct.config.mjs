@@ -36,7 +36,18 @@ const config = {
   },
 
   starlight: {
-    sidebar: [],
+    sidebar: [
+      {
+        label: "Portfolio",
+        items: [
+          { label: "Home", link: "/" },
+          { label: "About", link: "/about/" },
+          { label: "Projects", link: "/projects/" },
+          { label: "Blog", link: "/blog/" },
+          { label: "Contact", link: "/contact/" },
+        ],
+      },
+    ],
     disable404Route: true,
     components: {
       PageTitle: "./src/components/StarlightPageTitle.astro",
