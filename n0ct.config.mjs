@@ -200,7 +200,6 @@ const config = {
     },
     glow: "balanced",
     contentWidth: "62rem",
-    sidebarWidth: "0rem",
   },
 };
 
