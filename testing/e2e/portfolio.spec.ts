@@ -42,10 +42,11 @@ test("all palettes support independent light and dark appearances", async ({ pag
   }
 });
 
-test("the original hero parallax and CSS cursor pack are active", async ({ page }) => {
+test("the original hero canvas and CSS cursor pack are active", async ({ page }) => {
   await page.goto("/");
   const cursor = await page.locator("body").evaluate((element) => getComputedStyle(element).cursor);
-  const linkCursor = await page.getByRole("link", { name: "A little more about me" }).evaluate((element) => getComputedStyle(element).cursor);
+  const aboutLink = page.getByRole("link", { name: /A little more about me/i });
+  const linkCursor = await aboutLink.evaluate((element) => getComputedStyle(element).cursor);
   await expect(page.locator(".portfolio-home__hero canvas")).toBeVisible();
   expect(cursor).toContain("default-dark.svg");
   expect(linkCursor).toContain("hand-dark.svg");
@@ -55,12 +56,19 @@ test("the original hero parallax and CSS cursor pack are active", async ({ page 
   expect(lightCursor).toContain("default-light.svg");
 });
 
-test("native cursor falls back on coarse pointers", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const cursor = await page.locator("body").evaluate((element) => getComputedStyle(element).cursor);
+test("native cursors are retained on touch input", async ({ page }) => {
+  const browser = page.context().browser();
+  expect(browser).not.toBeNull();
+  const touchContext = await browser!.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const touchPage = await touchContext.newPage();
+  await touchPage.goto("/");
+  const cursor = await touchPage.locator("body").evaluate((element) => getComputedStyle(element).cursor);
   expect(cursor).toBe("auto");
+  await touchContext.close();
 });
 
 test("reduced motion disables the original glitch animation without hiding text", async ({ page }) => {
