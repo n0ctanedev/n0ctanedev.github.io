@@ -1,28 +1,31 @@
 # Portfolio repository guide
 
-This repository is the personal portfolio for N0ctane. It is a portfolio first; Starlight-N0ct is the content and presentation foundation, not the site's identity.
+This repository is the personal portfolio for N0ctane. It is a portfolio first; Starlight-N0ct provides the content foundation and design system, not a documentation-portal identity.
 
 ## Project shape
 
-- Runtime: Astro static output with Astro Starlight and Starlight-N0ct.
+- Runtime: Astro + native Starlight-N0ct, with React islands only for the original animated hero/GlitchText/hex canvas.
 - Canonical site: https://n0ctanedev.github.io/
-- Public routes: `/`, `/about/`, `/projects/`, `/blog/`, and `/contact/`.
+- Routes: `/`, `/about/`, `/projects/`, `/blog/`, and `/contact/`.
 - Project details live under `/projects/<slug>/` and are concise portfolio summaries, not technical documentation.
-- Use the shared `GlitchText` and `PageHero` components for page-level headings.
-- The shared site header, theme controls, search, share action, and footer must work on both Astro pages and Starlight pages.
+- Keep the native Starlight-N0ct header. Do not introduce a custom replacement navbar.
+- Use shared `GlitchText` / `PageHero` treatment for Starlight page heroes.
+- Preserve the original `PortfolioHero` component's measured type layout, cyan neon-flicker glitch animation, mouse parallax, and animated canvas hex grid. Do not recreate it as a lookalike.
 
 ## Contribution rules
 
 1. Make changes on a feature branch and open a pull request. Do not push directly to `main`.
-2. Keep project descriptions factual. Use the linked repository README or official project site as the source of truth. State project maturity honestly; do not present planned work as shipped.
-3. Keep shared UI reusable. Avoid page-specific copies of the navbar, theme controls, hero, or footer.
-4. Use the semantic theme tokens. Do not hardcode theme colors in individual components when a token exists.
-5. Support both light and dark appearance and every named palette. Keep text contrast readable in the Soft palette.
-6. Respect `prefers-reduced-motion`. The custom cursor is an enhancement only: retain native cursors on touch/coarse-pointer devices and when motion is reduced.
-7. Preserve the Circuit Forem display font and supplied hero artwork. Do not reintroduce NeonBlade UI components.
-8. Keep all generated output static and deployable at the GitHub Pages domain root.
-9. Do not add fake project entries, fake blog posts, dummy links, or placeholder cards.
-10. Remove debug styles and temporary visual instrumentation before a pull request is ready.
+2. Keep project descriptions factual. Use the linked repository README or official project site as the source of truth. State project maturity honestly.
+3. Keep shared UI reusable. Avoid page-specific copies of the footer, page hero, or theme treatment.
+4. Use semantic Starlight-N0ct theme tokens for supporting UI. Do not hardcode palette colors in individual components when a token exists.
+5. Support all named palettes and both light/dark appearance modes.
+6. Cursor artwork must be static files applied through CSS `cursor: url()`. Do not add a cursor follower, cursor component, pointer-tracking JavaScript, or cursor animation. Keep native fallbacks for coarse/touch pointers and unsupported cursor states.
+7. Respect `prefers-reduced-motion`; do not change the default original glitch/parallax behavior.
+8. Preserve the Circuit Forem font and original hero artwork. Do not reintroduce NeonBlade UI components.
+9. The footer must span the full viewport width, with its content aligned to the site's main grid.
+10. Keep all generated output static and deployable at the GitHub Pages domain root.
+11. Do not add fake project entries, fabricated blog posts, dummy links, or placeholder cards.
+12. Keep third-party cursor artwork's original license and attribution with the vendored assets.
 
 ## Checks
 
@@ -32,6 +35,6 @@ Run the checks available in the project before requesting review:
 - `npm run lint`
 - `npm run typecheck`
 - `npm run build`
-- Playwright smoke tests for the primary routes and responsive navigation.
+- Playwright smoke tests for the main routes, native header, hero, palettes, reduced motion, cursor fallbacks, and responsive layout.
 
-The pull request must state which checks actually ran and disclose any checks that could not be run locally.
+The pull request must state which checks actually ran and disclose any checks that could not be run.
