@@ -37,14 +37,14 @@ const searchLabel = "Search";
   }
 
   const root = document.querySelector<HTMLElement>("[data-site-search]");
-  if (root && root.dataset.bound !== "true") {
+  const trigger = root?.querySelector<HTMLButtonElement>("[data-open-search]");
+  const dialog = root?.querySelector<HTMLDialogElement>("[data-search-dialog]");
+  const input = root?.querySelector<HTMLInputElement>("[data-search-input]");
+  const status = root?.querySelector<HTMLElement>("[data-search-status]");
+  const results = root?.querySelector<HTMLOListElement>("[data-search-results]");
+  const close = root?.querySelector<HTMLButtonElement>("[data-close-search]");
+  if (root && trigger && dialog && input && status && results && close && root.dataset.bound !== "true") {
     root.dataset.bound = "true";
-    const trigger = root.querySelector<HTMLButtonElement>("[data-open-search]")!;
-    const dialog = root.querySelector<HTMLDialogElement>("[data-search-dialog]")!;
-    const input = root.querySelector<HTMLInputElement>("[data-search-input]")!;
-    const status = root.querySelector<HTMLElement>("[data-search-status]")!;
-    const results = root.querySelector<HTMLOListElement>("[data-search-results]")!;
-    const close = root.querySelector<HTMLButtonElement>("[data-close-search]")!;
     let pagefind: PagefindApi | undefined;
     let timer: number | undefined;
     let request = 0;
