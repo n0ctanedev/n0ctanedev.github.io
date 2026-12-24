@@ -42,6 +42,7 @@ const config = {
       Footer: "./src/components/SiteFooter.astro",
     },
     customCss: ["./src/styles/global.css"],
+    head: [{ tag: "link", attrs: { rel: "stylesheet", href: "/vendor/dotify/core.css" } }],
     pagefind: true,
   },
 
