@@ -609,3 +609,19 @@
 .gt-chaos.activeglitch::after {
   animation: gt-anim-2-chaos calc(var(--gt-speed, 0.8s) * 1.1) infinite linear;
 }
+
+/* Preserve the original glitch treatment by default; honor OS reduced-motion
+   preferences without hiding the title or changing its layout. */
+@media (prefers-reduced-motion: reduce) {
+  .glitch-wrapper::before,
+  .glitch-wrapper::after,
+  .gt-neon-flicker {
+    animation: none !important;
+  }
+
+  .glitch-wrapper::before,
+  .glitch-wrapper::after {
+    clip-path: inset(50% 0 50% 0) !important;
+    transform: none !important;
+  }
+}
