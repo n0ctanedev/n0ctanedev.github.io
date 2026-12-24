@@ -24,7 +24,7 @@
 - [x] Build project index and four project summary pages from their source READMEs.
 - [x] Enable the Blog integration without fabricated posts.
 - [x] Add Dotify locally with theme-token CSS overrides and reduced-motion/touch fallbacks.
-- [ ] Remove unused NeonBlade UI code and the red debug outline.
+- [x] Remove unused NeonBlade UI code and the red debug outline.
 
 ## Phase 4 — validation
 
