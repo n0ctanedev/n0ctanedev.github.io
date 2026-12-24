@@ -226,7 +226,7 @@ body:has(.main-frame) .sl-markdown-content hr { border-color: var(--site-border)
 @media (min-width: 50rem) {
   body:has(.main-frame) .sidebar-pane { display: none !important; }
 }
-body:has(.main-frame) .site-footer { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+body:has(.main-frame) .site-footer { margin-top: clamp(1rem, 2vw, 1.75rem); }
 body:has(.main-frame) .main-frame { padding-bottom: 0; }
 body:has(.main-frame) .content-panel { padding-bottom: 0; }
 body:has(.main-frame) .sl-markdown-content > :last-child { margin-bottom: 0; }
@@ -733,7 +733,7 @@ html[data-theme="light"] .portfolio-home__hero [data-hero-overlay] {
 .page-hero--compact { margin-bottom: 2rem; }
 
 /* About and contact routes */
-.content-page { min-height: 0; padding-bottom: clamp(2rem, 4vw, 3.25rem); }
+.content-page { min-height: 0; padding-bottom: clamp(1.25rem, 2.5vw, 2rem); }
 .content-page--about,
 .content-page--contact { max-width: 980px; margin-inline: auto; }
 .about-layout {
@@ -1111,7 +1111,7 @@ body:has(.main-frame) .sl-markdown-content > :first-child { margin-top: 0; }
     font-size: clamp(1.55rem, 8.1vw, 3.2rem);
     text-wrap: balance;
   }
-  .content-page { padding-bottom: 2.5rem; }
+  .content-page { padding-bottom: 1.5rem; }
   .contact-panel { padding: 1.4rem; }
   .project-facts { grid-template-columns: 1fr; }
   .site-footer__inner { grid-template-columns: 1fr; gap: 1.2rem; width: calc(100% - 2rem); }
