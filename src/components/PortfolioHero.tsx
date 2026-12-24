@@ -60,14 +60,24 @@ export default function PortfolioHero() {
   }, [compute]);
 
   useEffect(() => {
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onMouse = (e: MouseEvent) => {
+      if (motionPreference.matches) return;
       setMousePos({
         x: e.clientX / window.innerWidth,
         y: e.clientY / window.innerHeight,
       });
     };
+    const onMotionPreferenceChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMousePos({ x: 0.5, y: 0.5 });
+    };
+
     window.addEventListener("mousemove", onMouse, { passive: true });
-    return () => window.removeEventListener("mousemove", onMouse);
+    motionPreference.addEventListener("change", onMotionPreferenceChange);
+    return () => {
+      window.removeEventListener("mousemove", onMouse);
+      motionPreference.removeEventListener("change", onMotionPreferenceChange);
+    };
   }, []);
 
   const textVisible = topFS > 0 && bottomFS > 0;
