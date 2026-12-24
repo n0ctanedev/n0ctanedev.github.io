@@ -33,7 +33,13 @@
   --cursor-secondary: var(--site-secondary);
   --cursor-secondary-alpha: color-mix(in srgb, var(--site-secondary) 42%, transparent);
   --cursor-success: var(--site-accent);
-  --cursor-success-alpha: color-mix(in srgb, var(--site-accent) 36%, transparent);\n  --cursor-error: var(--site-warm);\n  --cursor-error-alpha: color-mix(in srgb, var(--site-warm) 36%, transparent);\n  --cursor-warning: var(--site-warm);\n  --cursor-warning-alpha: color-mix(in srgb, var(--site-warm) 32%, transparent);\n  --cursor-neutral: var(--site-muted);\n  --cursor-neutral-alpha: color-mix(in srgb, var(--site-muted) 32%, transparent);
+  --cursor-success-alpha: color-mix(in srgb, var(--site-accent) 36%, transparent);
+  --cursor-error: var(--site-warm);
+  --cursor-error-alpha: color-mix(in srgb, var(--site-warm) 36%, transparent);
+  --cursor-warning: var(--site-warm);
+  --cursor-warning-alpha: color-mix(in srgb, var(--site-warm) 32%, transparent);
+  --cursor-neutral: var(--site-muted);
+  --cursor-neutral-alpha: color-mix(in srgb, var(--site-muted) 32%, transparent);
   --cursor-text: var(--site-text);
   --cursor-text-inverse: var(--site-bg);
   --cursor-border: color-mix(in srgb, var(--site-text) 38%, transparent);
