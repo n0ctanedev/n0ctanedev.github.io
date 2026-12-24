@@ -16,10 +16,11 @@
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.1",
-    "@iconify-json/lucide": "^1.2.155",
     "@n0ctanedev/starlight-n0ct": "^2.2.0",
     "astro": "^7.4.12",
-    "starlight-blog": "^0.30.2"
+    "starlight-blog": "^0.30.2",
+    "@fontsource-variable/space-grotesk": "^5.2.6",
+    "@fontsource/space-mono": "^5.2.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
