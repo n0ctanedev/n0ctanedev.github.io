@@ -514,6 +514,10 @@ function HexCanvas({
       }
     };
 
+    // The portfolio hero uses a static grid. Keep the interactive/beam modes
+    // animated, but do not run a permanent 60fps loop for a non-animated grid.
+    const animate = hoverEffect || beamEffect;
+
     // ── Rebuild grid + canvases ───────────────────────────────────────────────
     const rebuild = () => {
       // Use devicePixelRatio to render crisp edges at every zoom level and
@@ -560,15 +564,13 @@ function HexCanvas({
       needsBgRedrawRef.current = true;
     };
 
-    rebuild();
-    const ro = new ResizeObserver(rebuild);
-    ro.observe(canvas);
-
     // ── Render loop ───────────────────────────────────────────────────────────
     const render = () => {
       const bg = bgRef.current;
       if (!bg) {
-        rafRef.current = requestAnimationFrame(render);
+        if (animate && !document.hidden) {
+          rafRef.current = requestAnimationFrame(render);
+        }
         return;
       }
 
@@ -577,13 +579,17 @@ function HexCanvas({
         | OffscreenCanvasRenderingContext2D
         | null;
       if (!bgCtx) {
-        rafRef.current = requestAnimationFrame(render);
+        if (animate && !document.hidden) {
+          rafRef.current = requestAnimationFrame(render);
+        }
         return;
       }
 
       const { w: W, h: H } = logicalRef.current;
       if (W === 0 || H === 0) {
-        rafRef.current = requestAnimationFrame(render);
+        if (animate && !document.hidden) {
+          rafRef.current = requestAnimationFrame(render);
+        }
         return;
       }
 
@@ -667,12 +673,34 @@ function HexCanvas({
         beamsRef.current = surviving;
       }
 
-      rafRef.current = requestAnimationFrame(render);
+      if (animate && !document.hidden) {
+        rafRef.current = requestAnimationFrame(render);
+      } else {
+        rafRef.current = 0;
+      }
     };
+
+    rebuild();
+    const ro = new ResizeObserver(() => {
+      rebuild();
+      if (!animate) render();
+    });
+    ro.observe(canvas);
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      } else if (animate && rafRef.current === 0) {
+        rafRef.current = requestAnimationFrame(render);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     render();
 
     return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       cancelAnimationFrame(rafRef.current);
       ro.disconnect();
     };

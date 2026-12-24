@@ -29,23 +29,60 @@ export default function PortfolioHero() {
   }, []);
 
   useEffect(() => {
-    compute();
+    let active = true;
+    const update = () => {
+      if (active) compute();
+    };
+
+    // The measured line contains both a custom font and a character image.
+    // Re-measure after both assets settle so the first fallback-font/image
+    // dimensions can never become the permanent hero size.
+    update();
     const box = boxRef.current;
     if (!box) return;
-    const ro = new ResizeObserver(compute);
+    const ro = new ResizeObserver(update);
     ro.observe(box);
-    return () => ro.disconnect();
+
+    const measurementImage = topRef.current?.querySelector("img");
+    if (measurementImage?.complete) {
+      update();
+    } else {
+      measurementImage?.addEventListener("load", update, { once: true });
+    }
+    void measurementImage?.decode().then(update, update);
+
+    const fonts = document.fonts;
+    void fonts.load(`${BASE_FS}px "Circuit Forem"`).then(update, update);
+    void fonts.ready.then(update);
+    fonts.addEventListener("loadingdone", update);
+
+    return () => {
+      active = false;
+      ro.disconnect();
+      measurementImage?.removeEventListener("load", update);
+      fonts.removeEventListener("loadingdone", update);
+    };
   }, [compute]);
 
   useEffect(() => {
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onMouse = (e: MouseEvent) => {
+      if (motionPreference.matches) return;
       setMousePos({
         x: e.clientX / window.innerWidth,
         y: e.clientY / window.innerHeight,
       });
     };
+    const onMotionPreferenceChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMousePos({ x: 0.5, y: 0.5 });
+    };
+
     window.addEventListener("mousemove", onMouse, { passive: true });
-    return () => window.removeEventListener("mousemove", onMouse);
+    motionPreference.addEventListener("change", onMotionPreferenceChange);
+    return () => {
+      window.removeEventListener("mousemove", onMouse);
+      motionPreference.removeEventListener("change", onMotionPreferenceChange);
+    };
   }, []);
 
   const textVisible = topFS > 0 && bottomFS > 0;
@@ -88,6 +125,7 @@ export default function PortfolioHero() {
               ref={topRef}
               aria-hidden
               className="absolute left-0 top-0"
+              data-hero-measurement="top"
               style={{
                 opacity: 0,
                 pointerEvents: "none",
@@ -112,6 +150,7 @@ export default function PortfolioHero() {
               ref={bottomRef}
               aria-hidden
               className="absolute left-0 top-0"
+              data-hero-measurement="bottom"
               style={{
                 opacity: 0,
                 pointerEvents: "none",
@@ -133,6 +172,7 @@ export default function PortfolioHero() {
             >
               <div
                 className="flex"
+                data-hero-line="top"
                 style={{
                   gap: "0.2em",
                   alignItems: "center",
@@ -152,6 +192,7 @@ export default function PortfolioHero() {
                 <span>AM</span>
               </div>
               <div
+                data-hero-line="bottom"
                 style={{
                   fontSize: bottomFS || BASE_FS,
                   fontFamily: "var(--font-circuit-forem)",

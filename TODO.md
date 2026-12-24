@@ -1,4 +1,4 @@
-# Portfolio visual-fidelity pass
+# Portfolio visual QA sprint
 
 ## Approved direction
 
@@ -31,3 +31,16 @@
 - [x] Run static production build.
 - [x] Run Playwright for all routes, native header, palettes, cursor URLs, touch fallback, reduced motion, mobile menu, and footer width.
 - [x] Open the review PR and report the exact CI result.
+
+
+## Visual QA sprint
+
+- [x] Recalculate hero title sizing after Circuit Forem and character artwork finish loading.
+- [x] Disable mouse parallax when reduced motion is enabled.
+- [x] Stop the static hex grid from running a continuous animation-frame loop.
+- [x] Reduce long page-title sizing on narrow screens.
+- [x] Add hero font/image readiness and reduced-motion regression tests.
+- [x] Add idle-canvas animation-frame regression test.
+- [x] Add full-route viewport checks at 320px, breakpoint edges, tablet, desktop, and wide desktop.
+- [x] Run lint, typecheck, production build, and the expanded Playwright suite in CI (18 Playwright tests passed; 108 route/viewport combinations).
+- [x] Merge after every required check passes.
