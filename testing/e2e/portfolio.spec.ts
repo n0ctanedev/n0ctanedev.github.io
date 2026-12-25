@@ -527,7 +527,7 @@ test("light palettes keep accent and muted text at WCAG AA contrast on site surf
             Number.parseInt(hex.slice(4, 6), 16),
           ];
         }
-        const rgb = normalized.match(/^rgba?\(\\s*(\\d+(?:\\.\\d+)?)\\s*[, ]+\\s*(\\d+(?:\\.\\d+)?)\\s*[, ]+\\s*(\\d+(?:\\.\\d+)?)/i);
+        const rgb = normalized.match(/^rgba?\(\s*(\d+(?:\.\d+)?)\s*[, ]+\s*(\d+(?:\.\d+)?)\s*[, ]+\s*(\d+(?:\.\d+)?)/i);
         if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
         return null;
       };
