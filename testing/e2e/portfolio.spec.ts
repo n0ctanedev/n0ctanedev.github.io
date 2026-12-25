@@ -370,6 +370,9 @@ test("the loader locks scrolling, starts at the top, and waits for hero WebP ass
   );
   expect(images.length).toBeGreaterThanOrEqual(4);
   expect(images.every((image) => image.src.endsWith(".webp") && image.loaded)).toBe(true);
+  expect((await page.request.get("/backgrounds/hero-dark.webp")).status()).toBe(200);
+  expect((await page.request.get("/backgrounds/hero-dark.png")).status()).toBe(404);
+  expect((await page.request.get("/images/N0ctane-sitting.png")).status()).toBe(404);
 });
 
 test("homepage project rail has working arrows and automatic looping movement", async ({ page }) => {
@@ -394,4 +397,20 @@ test("homepage has full-height slanted sections, activity preview, and GitHub st
   await expect(page.getByRole("heading", { name: /Notes from the process/i })).toBeVisible();
   await expect(page.locator(".github-stats img")).toHaveAttribute("src", /github-readme-stats/);
   await expect(page.getByRole("link", { name: /Blogs/i })).toHaveAttribute("href", "/blog/");
+});
+
+
+test("N0ctane theme exposes its electric violet brand accent", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("header.header [data-n0ct-theme-select]").selectOption("n0ctane");
+  const tokens = await page.locator("html").evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      accent: style.getPropertyValue("--site-accent").trim(),
+      secondary: style.getPropertyValue("--site-secondary").trim(),
+    };
+  });
+  expect(tokens.accent).toBe("#20f5df");
+  expect(tokens.secondary).toBe("#b66cff");
+  await expect(page.locator(".portfolio-home__hero .glitch-wrapper")).toBeVisible();
 });
