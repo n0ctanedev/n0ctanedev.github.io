@@ -1345,7 +1345,7 @@ html.site-loading, html.site-loading body {
 }
 html.site-loading body { position:fixed; inset-inline:0; width:100%; }
 .site-loader { overscroll-behavior:contain; touch-action:none; }
-.site-loader.is-dismissed { display:none; }
+
 
 /* Keep section shapes and content readable at smaller widths. */
 @media (max-width:860px) {
