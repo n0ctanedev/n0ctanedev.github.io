@@ -288,7 +288,7 @@ test("the loading screen dismisses and scroll reveals activate", async ({ page }
   await expect(loader).toBeVisible();
   await expect(loader).toHaveClass(/is-dismissed/, { timeout: 6000 });
 
-  const focusCard = page.locator(".project-carousel__card:not([aria-hidden="true"])").first();
+  const focusCard = page.locator('.project-carousel__card:not([aria-hidden="true"])').first();
   await expect(focusCard).toHaveAttribute("data-reveal");
   await focusCard.scrollIntoViewIfNeeded();
   await expect(focusCard).toHaveClass(/is-visible/, { timeout: 3000 });
