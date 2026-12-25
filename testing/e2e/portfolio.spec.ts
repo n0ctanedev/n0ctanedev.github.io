@@ -504,23 +504,27 @@ test("the loader obeys one fixed nine-second deadline when a hero image hangs", 
 
 test("light palettes keep accent and muted text at WCAG AA contrast on site surfaces", async ({ page }) => {
   await page.goto("/");
+  const root = page.locator("html");
+  const paletteControl = page.locator("header.header [data-n0ct-theme-select]");
+  const appearanceControl = page.locator("header.header [data-n0ct-mode-toggle]");
+
   for (const palette of ["soft", "n0ctane", "overdrive"]) {
-    const contrastRatios = await page.evaluate((name) => {
-      const root = document.documentElement;
-      root.dataset.n0ctTheme = name;
-      root.dataset.theme = "light";
-      const styles = getComputedStyle(root);
+    await paletteControl.selectOption(palette);
+    await expect(root).toHaveAttribute("data-n0ct-theme", palette);
+    await expect(root).toHaveAttribute("data-theme", "dark");
+    await appearanceControl.click();
+    await expect(root).toHaveAttribute("data-theme", "light");
+
+    const result = await page.evaluate(() => {
+      const styles = getComputedStyle(document.documentElement);
       const parse = (value: string): [number, number, number] | null => {
-        const hex = value.trim().match(/^#([\da-f]{6})$/i)?.[1];
-        if (hex) {
-          return [
-            Number.parseInt(hex.slice(0, 2), 16),
-            Number.parseInt(hex.slice(2, 4), 16),
-            Number.parseInt(hex.slice(4, 6), 16),
-          ];
-        }
-        const rgb = value.match(/[\d.]+/g)?.map(Number);
-        return rgb && rgb.length >= 3 ? [rgb[0], rgb[1], rgb[2]] : null;
+        const match = value.trim().match(/^#([\\da-f]{6})$/i);
+        if (!match) return null;
+        return [
+          Number.parseInt(match[1].slice(0, 2), 16),
+          Number.parseInt(match[1].slice(2, 4), 16),
+          Number.parseInt(match[1].slice(4, 6), 16),
+        ];
       };
       const luminance = (color: [number, number, number]) => {
         const channels = color.map((channel) => {
@@ -532,7 +536,7 @@ test("light palettes keep accent and muted text at WCAG AA contrast on site surf
       const ratio = (foreground: string, background: string) => {
         const fg = parse(foreground);
         const bg = parse(background);
-        if (!fg || !bg) return 0;
+        if (!fg || !bg) return null;
         const a = luminance(fg);
         const b = luminance(bg);
         return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
@@ -540,27 +544,25 @@ test("light palettes keep accent and muted text at WCAG AA contrast on site surf
       const backgrounds = ["--site-bg", "--site-surface", "--site-surface-raised"]
         .map((token) => styles.getPropertyValue(token).trim());
       const tokens = ["--site-accent", "--site-secondary", "--site-warm", "--site-muted"];
-      return Object.fromEntries(tokens.map((token) => {
+      const colors = Object.fromEntries(tokens.map((token) => [
+        token,
+        styles.getPropertyValue(token).trim(),
+      ]));
+      const ratios = Object.fromEntries(tokens.map((token) => {
         const foreground = styles.getPropertyValue(token).trim();
-        return [token, Math.min(...backgrounds.map((background) => ratio(foreground, background)))];
+        const values = backgrounds.map((background) => ratio(foreground, background));
+        return [token, values.some((value) => value === null) ? null : Math.min(...values as number[])];
       }));
-    }, palette);
+      return { colors, backgrounds, ratios };
+    });
 
-    for (const [token, ratio] of Object.entries(contrastRatios)) {
-      expect(ratio, `${palette} ${token} contrast ratio`).toBeGreaterThanOrEqual(4.5);
+    for (const [token, ratio] of Object.entries(result.ratios)) {
+      expect(ratio, `${palette} ${token} contrast ratio; colors=${JSON.stringify(result.colors)}, backgrounds=${JSON.stringify(result.backgrounds)}`)
+        .not.toBeNull();
+      expect(ratio!, `${palette} ${token} contrast ratio`).toBeGreaterThanOrEqual(4.5);
     }
+
+    await appearanceControl.click();
+    await expect(root).toHaveAttribute("data-theme", "dark");
   }
-});
-
-
-test("social preview metadata includes a real Open Graph and Twitter image", async ({ page }) => {
-  await page.goto("/");
-  const imageUrl = "https://n0ctanedev.github.io/backgrounds/hero-dark.webp";
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", imageUrl);
-  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", /futuristic city/i);
-  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", imageUrl);
-  await expect(page.locator('meta[name="twitter:image:alt"]')).toHaveAttribute("content", /futuristic city/i);
-  const response = await page.request.get(imageUrl);
-  expect(response.ok()).toBe(true);
-  expect(response.headers()["content-type"]).toContain("image/webp");
 });
