@@ -48,6 +48,17 @@ const year = new Date().getFullYear();
     root.classList.add("site-loading");
   }
 
+  const githubStatsImage = document.querySelector<HTMLImageElement>("[data-github-stats]");
+  const githubStatsFallback = document.querySelector<HTMLElement>("[data-github-stats-fallback]");
+  if (githubStatsImage && githubStatsFallback) {
+    const showStatsFallback = () => {
+      githubStatsImage.hidden = true;
+      githubStatsFallback.hidden = false;
+    };
+    githubStatsImage.addEventListener("error", showStatsFallback, { once: true });
+    if (githubStatsImage.complete && githubStatsImage.naturalWidth === 0) showStatsFallback();
+  }
+
   const revealTargets = document.querySelectorAll<HTMLElement>(
     ".home-intro, .home-focus__heading, .home-activity, .home-contact, .about-layout, .about-detail, .contact-panel, .contact-note, .project-facts, .project-actions, .projects-index__intro",
   );
