@@ -500,3 +500,54 @@ test("the loader obeys one fixed nine-second deadline when a hero image hangs", 
   expect(Date.now() - started).toBeLessThan(10_500);
   await expect(page.locator("html")).not.toHaveClass(/site-loading/);
 });
+
+
+test("light palettes keep accent and muted text at WCAG AA contrast on site surfaces", async ({ page }) => {
+  await page.goto("/");
+  for (const palette of ["soft", "n0ctane", "overdrive"]) {
+    const contrastRatios = await page.evaluate((name) => {
+      const root = document.documentElement;
+      root.dataset.n0ctTheme = name;
+      root.dataset.theme = "light";
+      const styles = getComputedStyle(root);
+      const parse = (value: string): [number, number, number] | null => {
+        const hex = value.trim().match(/^#([\da-f]{6})$/i)?.[1];
+        if (hex) {
+          return [
+            Number.parseInt(hex.slice(0, 2), 16),
+            Number.parseInt(hex.slice(2, 4), 16),
+            Number.parseInt(hex.slice(4, 6), 16),
+          ];
+        }
+        const rgb = value.match(/[\d.]+/g)?.map(Number);
+        return rgb && rgb.length >= 3 ? [rgb[0], rgb[1], rgb[2]] : null;
+      };
+      const luminance = (color: [number, number, number]) => {
+        const channels = color.map((channel) => {
+          const value = channel / 255;
+          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+      };
+      const ratio = (foreground: string, background: string) => {
+        const fg = parse(foreground);
+        const bg = parse(background);
+        if (!fg || !bg) return 0;
+        const a = luminance(fg);
+        const b = luminance(bg);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      };
+      const backgrounds = ["--site-bg", "--site-surface", "--site-surface-raised"]
+        .map((token) => styles.getPropertyValue(token).trim());
+      const tokens = ["--site-accent", "--site-secondary", "--site-warm", "--site-muted"];
+      return Object.fromEntries(tokens.map((token) => {
+        const foreground = styles.getPropertyValue(token).trim();
+        return [token, Math.min(...backgrounds.map((background) => ratio(foreground, background)))];
+      }));
+    }, palette);
+
+    for (const [token, ratio] of Object.entries(contrastRatios)) {
+      expect(ratio, `${palette} ${token} contrast ratio`).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
