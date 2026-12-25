@@ -376,12 +376,12 @@ test("homepage project rail has working arrows and automatic looping movement", 
   await page.goto("/");
   const viewport = page.locator("[data-project-viewport]");
   await expect(page.locator(".project-carousel__card")).toHaveCount(8);
-  const before = await viewport.evaluate((element) => element.scrollLeft);
-  await page.locator("[data-project-next]").click();
-  await expect.poll(() => viewport.evaluate((element) => element.scrollLeft)).toBeGreaterThan(before);
+  await page.mouse.move(8, 8);
   await page.waitForTimeout(900);
-  const afterAutoScroll = await viewport.evaluate((element) => element.scrollLeft);
-  expect(afterAutoScroll).toBeGreaterThan(0);
+  const autoScrollPosition = await viewport.evaluate((element) => element.scrollLeft);
+  expect(autoScrollPosition).toBeGreaterThan(0);
+  await page.locator("[data-project-next]").click();
+  await expect.poll(() => viewport.evaluate((element) => element.scrollLeft)).toBeGreaterThan(autoScrollPosition);
   await page.locator("[data-project-prev]").click();
 });
 
