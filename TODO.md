@@ -60,3 +60,20 @@
 - [x] Reduce the final content-to-footer gap.
 - [x] Run lint, typecheck, production build, and expanded Playwright tests in CI (22 passed, 0 failed; includes 108 route/viewport combinations).
 - [x] Merge after the final PR head passes every required check.
+
+
+## Brand and homepage composition refresh
+
+- [x] Add visible purple/violet brand accents and make N0ctane more neon-forward.
+- [x] Convert the three hero artwork assets to WebP during dev/build and update browser references.
+- [x] Lock scroll at the top while the loader is active; wait for hero image decoding and fonts with a bounded safety limit.
+- [x] Replace the hero's neutral dark wash with palette-tinted light/dark backdrops.
+- [x] Remove excess main-frame top and footer gaps.
+- [x] Smoothly interpolate card spotlight coordinates on pointer movement and leave.
+- [x] Zoom the hero artwork enough to cover the full parallax travel.
+- [x] Replace the old selected-work title block with a data-driven Activity preview and Blogs link.
+- [x] Add public GitHub profile stats directly below Activity.
+- [x] Move projects into a horizontal looping auto-scroll carousel with arrow controls.
+- [x] Give each non-hero homepage section a 90svh minimum and distinct slanted surface treatment.
+- [ ] Validate lint, typecheck, production build, image conversion, and expanded Playwright coverage in CI.
+- [ ] Merge after the latest PR head passes all required checks.
