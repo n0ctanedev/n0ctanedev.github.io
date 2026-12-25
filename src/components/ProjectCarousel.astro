@@ -1,0 +1,81 @@
+---
+import { projects } from "../data/projects";
+---
+<div class="project-carousel" data-project-carousel>
+  <div class="project-carousel__viewport" data-project-viewport tabindex="0" aria-label="Featured projects">
+    <div class="project-carousel__track" data-project-track>
+      {projects.map((project, index) => (
+        <article class="project-card project-carousel__card" data-project={project.slug} data-reveal>
+          <div class="project-card__topline">
+            <span class="project-card__index">{String(index + 1).padStart(2, "0")}</span>
+            <span class="project-card__category">{project.category}</span>
+          </div>
+          <div class="project-card__identity">
+            <span class="project-card__monogram" aria-hidden="true">{project.shortName.slice(0, 2).toUpperCase()}</span>
+            <span class="project-card__status"><span></span>{project.status}</span>
+          </div>
+          <h3><a href={`/projects/${project.slug}/`}>{project.name}</a></h3>
+          <p class="project-card__description">{project.description}</p>
+          <div class="project-card__tags">{project.tags.map((tag) => <span>{tag}</span>)}</div>
+          <div class="project-card__actions">
+            <a class="project-card__primary" href={`/projects/${project.slug}/`}>View project <span aria-hidden="true">↗</span></a>
+            <a class="project-card__source" href={project.repository} target="_blank" rel="noreferrer">Source code</a>
+          </div>
+          <span class="project-card__corner" aria-hidden="true"></span>
+        </article>
+      ))}
+      {projects.map((project, index) => (
+        <article class="project-card project-carousel__card" aria-hidden="true" inert data-project={project.slug}>
+          <div class="project-card__topline">
+            <span class="project-card__index">{String(index + 1).padStart(2, "0")}</span>
+            <span class="project-card__category">{project.category}</span>
+          </div>
+          <div class="project-card__identity">
+            <span class="project-card__monogram" aria-hidden="true">{project.shortName.slice(0, 2).toUpperCase()}</span>
+            <span class="project-card__status"><span></span>{project.status}</span>
+          </div>
+          <h3>{project.name}</h3>
+          <p class="project-card__description">{project.description}</p>
+          <div class="project-card__tags">{project.tags.map((tag) => <span>{tag}</span>)}</div>
+        </article>
+      ))}
+    </div>
+  </div>
+</div>
+<script>
+  const root = document.querySelector<HTMLElement>("[data-project-carousel]");
+  const viewport = root?.querySelector<HTMLElement>("[data-project-viewport]");
+  const track = root?.querySelector<HTMLElement>("[data-project-track]");
+  const previous = document.querySelector<HTMLButtonElement>("[data-project-prev]");
+  const next = document.querySelector<HTMLButtonElement>("[data-project-next]");
+  if (root && viewport && track) {
+    let paused = false;
+    let frame = 0;
+    let last = 0;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const halfWidth = () => track.scrollWidth / 2;
+    const step = (time: number) => {
+      if (!last) last = time;
+      const delta = Math.min(time - last, 40);
+      last = time;
+      if (!paused && !reduceMotion.matches) {
+        viewport.scrollLeft += delta * 0.035;
+        if (viewport.scrollLeft >= halfWidth()) viewport.scrollLeft -= halfWidth();
+      }
+      frame = window.requestAnimationFrame(step);
+    };
+    const stop = () => { if (frame) window.cancelAnimationFrame(frame); frame = 0; };
+    const start = () => { if (!frame && !reduceMotion.matches) frame = window.requestAnimationFrame(step); };
+    root.addEventListener("pointerenter", () => { paused = true; });
+    root.addEventListener("pointerleave", () => { paused = false; });
+    root.addEventListener("focusin", () => { paused = true; });
+    root.addEventListener("focusout", (event) => {
+      if (!root.contains(event.relatedTarget as Node | null)) paused = false;
+    });
+    previous?.addEventListener("click", () => viewport.scrollBy({ left: -Math.min(420, viewport.clientWidth * 0.8), behavior: reduceMotion.matches ? "auto" : "smooth" }));
+    next?.addEventListener("click", () => viewport.scrollBy({ left: Math.min(420, viewport.clientWidth * 0.8), behavior: reduceMotion.matches ? "auto" : "smooth" }));
+    reduceMotion.addEventListener("change", () => reduceMotion.matches ? stop() : start());
+    document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
+    start();
+  }
+</script>
