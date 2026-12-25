@@ -22,6 +22,7 @@ Reviewed the Astro and Starlight configuration, React components, Astro componen
 | Activity chronology | Blog previews were sorted by slug rather than publication date. | Sort by the blog schema's `date` field, with title as a deterministic tie-breaker. |
 | Accessibility | The decorative canvas was exposed to assistive technology, and the arrow controls lacked a named group role. | Mark the canvas decorative and label the controls group and scrollable region. |
 | Theme consistency | The hero's optional hex overlay applied a hard-coded black vignette over both dark and light art. | Removed that fixed dark overlay from the portfolio hero; the theme-aware hero layers remain. |
+| Light-theme contrast | Soft and N0ctane light palettes used accent/muted tokens below WCAG AA contrast on the main and elevated surfaces. | Darkened the light-mode accent, secondary, warm, and muted text tokens while preserving the palette hue; added per-palette contrast regression checks against all three site surfaces. |
 | External dependency | The GitHub stats image had no graceful failure state. | Hide a failed image and expose a concise profile-link fallback. |
 | CI isolation | Every branch shared one Actions concurrency group, so a PR run could cancel a production deployment. | Scope concurrency to the Git ref. |
 | CI permissions | Pages deployment permissions were granted to the entire validation workflow. | Keep validation read-only and grant Pages/id-token permissions only to the deployment job. |
@@ -37,6 +38,7 @@ Reviewed the Astro and Starlight configuration, React components, Astro componen
 - Graceful fallback when the GitHub stats provider fails.
 - Loader's fixed deadline with a deliberately stalled hero image.
 - Scroll-restoration setting is returned to its previous value.
+- Accent, secondary, warm, and muted text tokens meet the 4.5:1 WCAG AA threshold on background, surface, and raised surface for all three light palettes.
 
 The existing route/viewport checks remain in place: nine portfolio routes across twelve widths from 320px through 1920px, including heading bounds, document overflow, navigation bounds, and full-bleed footer edges.
 
