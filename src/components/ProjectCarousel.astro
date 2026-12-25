@@ -64,22 +64,31 @@ import { projects } from "../data/projects";
     let last = 0;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const halfWidth = () => track.scrollWidth / 2;
-    const syncPaused = () => {
-      paused = hovered || focused || manualNavigation;
-    };
     const step = (time: number) => {
+      if (paused || reduceMotion.matches || document.hidden) {
+        frame = 0;
+        return;
+      }
       if (!last) last = time;
       const delta = Math.min(time - last, 40);
       last = time;
-      if (!paused && !reduceMotion.matches) {
-        viewport.scrollLeft += delta * 0.035;
-        const loopWidth = halfWidth();
-        if (loopWidth > 0 && viewport.scrollLeft >= loopWidth) viewport.scrollLeft -= loopWidth;
-      }
+      viewport.scrollLeft += delta * 0.035;
+      const loopWidth = halfWidth();
+      if (loopWidth > 0 && viewport.scrollLeft >= loopWidth) viewport.scrollLeft -= loopWidth;
       frame = window.requestAnimationFrame(step);
     };
     const stop = () => { if (frame) window.cancelAnimationFrame(frame); frame = 0; };
-    const start = () => { if (!frame && !reduceMotion.matches) frame = window.requestAnimationFrame(step); };
+    const start = () => {
+      if (!frame && !paused && !reduceMotion.matches && !document.hidden) {
+        last = 0;
+        frame = window.requestAnimationFrame(step);
+      }
+    };
+    const syncPaused = () => {
+      paused = hovered || focused || manualNavigation;
+      if (paused) stop();
+      else start();
+    };
     const navigate = (direction: -1 | 1) => {
       manualNavigation = true;
       syncPaused();
