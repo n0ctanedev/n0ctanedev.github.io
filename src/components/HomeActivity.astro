@@ -2,13 +2,13 @@
 import { getCollection } from "astro:content";
 const entries = (await getCollection("docs"))
   .filter((entry) => entry.id.startsWith("blog/") && !entry.data.draft)
-  .sort((a, b) => (b.data.publishDate?.valueOf() ?? 0) - (a.data.publishDate?.valueOf() ?? 0))
+  .sort((a, b) => b.id.localeCompare(a.id))
   .slice(0, 3);
 ---
 <div class="activity-preview" data-reveal>
   {entries.length > 0 ? entries.map((entry) => (
     <a class="activity-preview__item" href={`/${entry.id.replace(/\.mdx?$/, "")}/`}>
-      <span class="activity-preview__date">{entry.data.publishDate?.toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" }) ?? "BLOG"}</span>
+      <span class="activity-preview__date">BLOG / NOTE</span>
       <span class="activity-preview__title">{entry.data.title}</span>
       <span class="activity-preview__arrow" aria-hidden="true">↗</span>
     </a>
