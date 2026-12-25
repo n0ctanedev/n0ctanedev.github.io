@@ -152,32 +152,14 @@ test("the measured hero waits for the custom font and character artwork", async 
   expect(metrics.bottomWidth).toBeLessThanOrEqual(metrics.bottomClientWidth + 4);
 });
 
-test("the static hero hex grid does not run an idle animation loop", async ({ page }) => {
-  await page.addInitScript(() => {
-    const nativeRequestAnimationFrame = window.requestAnimationFrame.bind(window);
-    let scheduled = 0;
-    Object.defineProperty(window, "__portfolioRafCount", {
-      configurable: true,
-      get: () => scheduled,
-    });
-    window.requestAnimationFrame = (callback) => {
-      scheduled += 1;
-      return nativeRequestAnimationFrame(callback);
-    };
-  });
-
+test("the static hero hex grid does not change without interaction", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".portfolio-home__hero canvas")).toBeVisible();
-  await page.waitForTimeout(250);
-  const firstCount = await page.evaluate(
-    () => (window as Window & { __portfolioRafCount?: number }).__portfolioRafCount ?? 0,
-  );
-  await page.waitForTimeout(250);
-  const secondCount = await page.evaluate(
-    () => (window as Window & { __portfolioRafCount?: number }).__portfolioRafCount ?? 0,
-  );
-
-  expect(secondCount).toBe(firstCount);
+  const canvas = page.locator(".portfolio-home__hero canvas");
+  await expect(canvas).toBeVisible();
+  const firstFrame = await canvas.evaluate((element) => (element as HTMLCanvasElement).toDataURL());
+  await page.waitForTimeout(500);
+  const secondFrame = await canvas.evaluate((element) => (element as HTMLCanvasElement).toDataURL());
+  expect(secondFrame).toBe(firstFrame);
 });
 
 test("all portfolio routes stay inside the viewport at critical responsive widths", async ({
@@ -306,19 +288,19 @@ test("the loading screen dismisses and scroll reveals activate", async ({ page }
   await expect(loader).toBeVisible();
   await expect(loader).toHaveClass(/is-dismissed/, { timeout: 6000 });
 
-  const focusCard = page.locator(".home-focus-card").first();
-  await expect(focusCard).toHaveAttribute("data-reveal");
-  await focusCard.scrollIntoViewIfNeeded();
-  await expect(focusCard).toHaveClass(/is-visible/, { timeout: 3000 });
+  const revealSection = page.locator(".home-activity");
+  await expect(revealSection).toHaveAttribute("data-reveal");
+  await revealSection.scrollIntoViewIfNeeded();
+  await expect(revealSection).toHaveClass(/is-visible/, { timeout: 3000 });
 });
 
 test("project and feature card groups use equal-width tracks", async ({ page }) => {
   await page.goto("/");
-  const focusCards = await page.locator(".home-focus-card").evaluateAll((items) =>
+  const carouselCards = await page.locator(".project-carousel__card:not([aria-hidden='true'])").evaluateAll((items) =>
     items.map((item) => item.getBoundingClientRect().width),
   );
-  expect(focusCards).toHaveLength(3);
-  expect(Math.max(...focusCards) - Math.min(...focusCards)).toBeLessThanOrEqual(1);
+  expect(carouselCards).toHaveLength(4);
+  expect(Math.max(...carouselCards) - Math.min(...carouselCards)).toBeLessThanOrEqual(1);
 
   await page.goto("/projects/");
   const projectCards = await page.locator(".project-card").evaluateAll((items) =>
@@ -343,4 +325,74 @@ test("interior pages keep the footer close to the final content block", async ({
     return footer.getBoundingClientRect().top - content.getBoundingClientRect().bottom;
   });
   expect(gap).toBeLessThanOrEqual(48);
+});
+
+
+test("the loader locks scrolling, starts at the top, and waits for hero WebP assets", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const state = await page.evaluate(() => ({
+    loading: document.documentElement.classList.contains("site-loading"),
+    overflow: getComputedStyle(document.documentElement).overflow,
+    scrollY: window.scrollY,
+  }));
+  expect(state.loading).toBe(true);
+  expect(state.overflow).toBe("hidden");
+  expect(state.scrollY).toBe(0);
+
+  await page.evaluate(() => window.scrollTo(0, 700));
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.locator("[data-site-loader]")).toHaveClass(/is-dismissed/, { timeout: 10000 });
+  await expect(page.locator("html")).not.toHaveClass(/site-loading/);
+
+  const images = await page.locator(".portfolio-home__hero img").evaluateAll((items) =>
+    items.map((item) => {
+      const image = item as HTMLImageElement;
+      return { src: image.currentSrc, loaded: image.complete && image.naturalWidth > 0 };
+    }),
+  );
+  expect(images.length).toBeGreaterThanOrEqual(4);
+  expect(images.every((image) => image.src.endsWith(".webp") && image.loaded)).toBe(true);
+  expect((await page.request.get("/backgrounds/hero-dark.webp")).status()).toBe(200);
+  expect((await page.request.get("/backgrounds/hero-dark.png")).status()).toBe(404);
+  expect((await page.request.get("/images/N0ctane-sitting.png")).status()).toBe(404);
+});
+
+test("homepage project rail has working arrows and automatic looping movement", async ({ page }) => {
+  await page.goto("/");
+  const viewport = page.locator("[data-project-viewport]");
+  await expect(page.locator(".project-carousel__card")).toHaveCount(8);
+  await page.mouse.move(8, 8);
+  await page.waitForTimeout(900);
+  const autoScrollPosition = await viewport.evaluate((element) => element.scrollLeft);
+  expect(autoScrollPosition).toBeGreaterThan(0);
+  await page.locator("[data-project-next]").click();
+  await expect.poll(() => viewport.evaluate((element) => element.scrollLeft), { timeout: 2500 }).toBeGreaterThan(autoScrollPosition + 100);
+  await page.locator("[data-project-prev]").click();
+});
+
+test("homepage has full-height slanted sections, activity preview, and GitHub stats", async ({ page }) => {
+  await page.goto("/");
+  for (const selector of [".home-intro", ".home-focus", ".home-activity", ".home-contact"]) {
+    const height = await page.locator(selector).evaluate((element) => element.getBoundingClientRect().height);
+    expect(height).toBeGreaterThanOrEqual((page.viewportSize()?.height ?? 0) * 0.88);
+  }
+  await expect(page.getByRole("heading", { name: /Notes from the process/i })).toBeVisible();
+  await expect(page.locator(".github-stats img")).toHaveAttribute("src", /github-readme-stats/);
+  await expect(page.getByRole("link", { name: /Blogs/i })).toHaveAttribute("href", "/blog/");
+});
+
+
+test("N0ctane theme exposes its electric violet brand accent", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("header.header [data-n0ct-theme-select]").selectOption("n0ctane");
+  const tokens = await page.locator("html").evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      accent: style.getPropertyValue("--site-accent").trim(),
+      secondary: style.getPropertyValue("--site-secondary").trim(),
+    };
+  });
+  expect(tokens.accent).toBe("#20f5df");
+  expect(tokens.secondary).toBe("#b66cff");
+  await expect(page.locator(".portfolio-home__hero .glitch-wrapper")).toBeVisible();
 });

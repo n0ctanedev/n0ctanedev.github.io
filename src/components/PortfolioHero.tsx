@@ -92,26 +92,29 @@ export default function PortfolioHero() {
       <div className="relative min-h-svh">
         <img
           data-hero-background="dark"
-          src="/backgrounds/hero-dark.png"
+          src="/backgrounds/hero-dark.webp"
           alt=""
           fetchPriority="high"
+          loading="eager"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
           style={{
-            transform: `translate(${(mousePos.x - 0.5) * 20}px, ${(mousePos.y - 0.5) * 20}px)`,
+            transform: `translate(${(mousePos.x - 0.5) * 20}px, ${(mousePos.y - 0.5) * 20}px) scale(1.09)`,
             transition: "transform 0.15s ease-out",
           }}
         />
         <img
           data-hero-background="light"
-          src="/backgrounds/hero-light.png"
+          src="/backgrounds/hero-light.webp"
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
           style={{
-            transform: `translate(${(mousePos.x - 0.5) * 20}px, ${(mousePos.y - 0.5) * 20}px)`,
+            transform: `translate(${(mousePos.x - 0.5) * 20}px, ${(mousePos.y - 0.5) * 20}px) scale(1.09)`,
             transition: "transform 0.15s ease-out",
           }}
         />
         <div data-hero-overlay className="absolute inset-0" />
+        <div data-hero-backdrop aria-hidden="true" className="absolute inset-0" />
 
         <Hexagons
           hexColor="transparent"
@@ -151,7 +154,7 @@ export default function PortfolioHero() {
               <div className="flex" style={{ gap: "0.2em", alignItems: "center" }}>
                 <span>I</span>
                 <img
-                  src="/images/N0ctane-sitting.png"
+                  src="/images/N0ctane-sitting.webp"
                   alt=""
                   style={{ height: BASE_FS * 1.08, width: "auto" }}
                 />
@@ -197,7 +200,7 @@ export default function PortfolioHero() {
               >
                 <span>I</span>
                 <img
-                  src="/images/N0ctane-sitting.png"
+                  src="/images/N0ctane-sitting.webp"
                   alt=""
                   style={{ height: (topFS || BASE_FS) * 1.08, width: "auto" }}
                 />
@@ -216,8 +219,9 @@ export default function PortfolioHero() {
                 <GlitchText
                   text="N0ctane"
                   mode="active"
-                  colorA="cyan"
-                  colorB="cyan"
+                  colorA="#b66cff"
+                  colorB="#20f5df"
+                  glowColor="#a855f7"
                   neon
                   neonFlicker
                 >

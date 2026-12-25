@@ -23,10 +23,10 @@ A polished developer portfolio with an editorial, technical, cyber-inspired char
 
 ## Palette system
 
-Palettes are derived from the N0ctane character artwork: teal/cyan, violet, deep navy, and a restrained warm accent. Every palette defines its own light and dark colors.
+Palettes are derived from the N0ctane character artwork: teal/cyan, vivid violet/purple, deep navy, and a restrained warm accent. Purple must be visibly present in the brand language. Every palette defines its own light and dark colors.
 
 - **Soft**: muted, low-stimulation, Catppuccin-adjacent feel; softer surfaces and restrained accents.
-- **N0ctane**: balanced brand palette; teal and violet are visible without constant glow on supporting UI.
+- **N0ctane**: bright, neon-forward brand palette with electric teal, saturated ultraviolet, and pink-violet edge lighting; it should visibly pop without becoming as aggressive as Overdrive.
 - **Overdrive**: high-saturation neon teal/violet with stronger accent contrast and selective glow. This is the default palette.
 
 Palette and appearance mode are independent. Persist the pair through Starlight-N0ct's theme preference contract: `data-theme`, `data-n0ct-theme`, and `data-n0ct-code-theme`.
@@ -61,6 +61,18 @@ Use locally vendored Pixelarticons SVG artwork through CSS `cursor: url()` rules
 
 ## Homepage experience
 
-The homepage keeps the original character/title composition as its visual anchor. The shared Starlight page title must not appear above it. Under the hero, the page uses three factual project lanes (web systems, Linux desktop, and learning tools) before the full selected-project grid. All card collections use consistent tracks and equal sizing.
+The homepage keeps the original character/title composition as its visual anchor. The shared Starlight page title must not appear above it. Section two is a horizontal looping project carousel with manual arrow controls. The Activity section previews real published blog posts, links to the blog index, and displays live public GitHub stats beneath it. All card collections use consistent tracks and equal sizing.
 
 A short branded loader covers the initial asset/font hand-off and is bounded by a fallback. Interior pages use compact footer spacing; short pages must not be stretched by large viewport-based minimum heights.
+
+
+## Homepage composition
+
+- The hero uses WebP city/character assets, a parallax-safe image scale, and a palette-tinted translucent backdrop between artwork, hex field, and title.
+- Every non-hero homepage section targets 90svh minimum height, with alternating background planes and diagonal clip-path transitions.
+- N0ctane's teal/violet identity must be visible in both the header/theme tokens and hero glow.
+- The loader locks scrolling at the top until hero image decoding and font readiness complete; a safety timeout prevents permanent blocking.
+- The featured project carousel auto-scrolls continuously, loops without a dead end, pauses on hover/focus, and exposes previous/next controls. Reduced-motion disables autoplay.
+- The Activity preview reads only real published blog collection entries. Empty blog state is an honest, useful empty state, never seeded content.
+- GitHub stats are sourced from the public `n0ctanedev` profile and remain a link to the canonical profile.
+- PNG masters are retained only as conversion inputs; browser-facing assets are generated as WebP before dev/build.
