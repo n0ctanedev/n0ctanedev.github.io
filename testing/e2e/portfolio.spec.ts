@@ -457,10 +457,13 @@ test("same-page fragment links resolve on every portfolio route", async ({ page 
   }
 });
 
-test("the loader restores the browser's scroll restoration setting", async ({ page }) => {
+test("the loader restores the browser's previous scroll restoration setting", async ({ page }) => {
+  await page.addInitScript(() => {
+    history.scrollRestoration = "manual";
+  });
   await page.goto("/");
   await expect(page.locator("[data-site-loader]")).toHaveClass(/is-dismissed/, { timeout: 10000 });
-  await expect.poll(() => page.evaluate(() => history.scrollRestoration)).toBe("auto");
+  await expect.poll(() => page.evaluate(() => history.scrollRestoration)).toBe("manual");
 });
 
 
@@ -569,5 +572,32 @@ test("light palettes keep accent and muted text at WCAG AA contrast on site surf
 
     await appearanceControl.click();
     await expect(root).toHaveAttribute("data-theme", "dark");
+  }
+});
+
+
+
+test("all published routes have one H1, named links, and explicit image alternatives", async ({ page }) => {
+  for (const route of routes) {
+    await page.goto(route.path);
+    await expect(page.locator("h1")).toHaveCount(1);
+    const audit = await page.evaluate(() => {
+      const missingImageAlt = Array.from(document.querySelectorAll("img"))
+        .filter((image) => !image.hasAttribute("alt"))
+        .map((image) => image.getAttribute("src") ?? "(missing src)");
+      const unnamedLinks = Array.from(document.querySelectorAll("a[href]"))
+        .filter((anchor) => {
+          const link = anchor as HTMLAnchorElement;
+          const hasText = Boolean(link.textContent?.trim());
+          const hasLabel = Boolean(link.getAttribute("aria-label")?.trim());
+          const hasImageLabel = Array.from(link.querySelectorAll("img[alt]"))
+            .some((image) => Boolean(image.getAttribute("alt")?.trim()));
+          return !hasText && !hasLabel && !hasImageLabel;
+        })
+        .map((anchor) => (anchor as HTMLAnchorElement).href);
+      return { missingImageAlt, unnamedLinks };
+    });
+    expect(audit.missingImageAlt, `Images without alt text on ${route.path}`).toEqual([]);
+    expect(audit.unnamedLinks, `Links without an accessible name on ${route.path}`).toEqual([]);
   }
 });
