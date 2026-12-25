@@ -396,3 +396,68 @@ test("N0ctane theme exposes its electric violet brand accent", async ({ page }) 
   expect(tokens.secondary).toBe("#b66cff");
   await expect(page.locator(".portfolio-home__hero .glitch-wrapper")).toBeVisible();
 });
+
+
+test("the homepage has a semantic H1 and a valid top anchor", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "N0ctane" })).toBeVisible();
+  await expect(page.locator("#_top")).toHaveCount(1);
+});
+
+test("the site remains readable when JavaScript is disabled", async ({ browser }) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 1280, height: 900 },
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("[data-site-loader]")).toBeHidden();
+    await expect(page.getByRole("heading", { level: 1, name: "N0ctane" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Curious by default/i })).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+test("unknown routes render the branded 404 page", async ({ page }) => {
+  const response = await page.goto("/this-route-does-not-exist/");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: /404|page not found/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /back to the homepage/i })).toHaveAttribute("href", "/");
+});
+
+test("carousel autoplay stays paused while keyboard focus is inside the controls", async ({ page }) => {
+  await page.goto("/");
+  const viewport = page.locator("[data-project-viewport]");
+  const next = page.locator("[data-project-next]");
+  await next.focus();
+  const before = await viewport.evaluate((element) => element.scrollLeft);
+  await page.mouse.move(8, 8);
+  await page.waitForTimeout(700);
+  const after = await viewport.evaluate((element) => element.scrollLeft);
+  expect(Math.abs(after - before)).toBeLessThanOrEqual(1);
+});
+
+test("same-page fragment links resolve on every portfolio route", async ({ page }) => {
+  for (const route of routes) {
+    await page.goto(route.path);
+    const missing = await page.locator("a[href*='#']").evaluateAll((anchors) => {
+      return anchors.flatMap((anchor) => {
+        const url = new URL((anchor as HTMLAnchorElement).href);
+        if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) {
+          return [];
+        }
+        const id = decodeURIComponent(url.hash.slice(1));
+        return document.getElementById(id) ? [] : [{ href: url.href, text: anchor.textContent?.trim() }];
+      });
+    });
+    expect(missing, `Broken same-page fragment link on ${route.path}`).toEqual([]);
+  }
+});
+
+test("the loader restores the browser's scroll restoration setting", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("[data-site-loader]")).toHaveClass(/is-dismissed/, { timeout: 10000 });
+  await expect.poll(() => page.evaluate(() => history.scrollRestoration)).toBe("auto");
+});
