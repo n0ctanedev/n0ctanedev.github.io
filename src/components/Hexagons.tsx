@@ -729,7 +729,7 @@ function HexCanvas({
   return (
     <canvas
       ref={canvasRef}
-      aria-hidden="true"
+      role="presentation"
       className="absolute inset-0 w-full h-full"
       style={{ pointerEvents: "none" }}
     />
