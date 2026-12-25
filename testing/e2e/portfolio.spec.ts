@@ -406,6 +406,7 @@ test("the homepage has a semantic H1 and a valid top anchor", async ({ page }) =
 
 test("the site remains readable when JavaScript is disabled", async ({ browser }) => {
   const context = await browser.newContext({
+    baseURL: "http://127.0.0.1:4321",
     javaScriptEnabled: false,
     viewport: { width: 1280, height: 900 },
   });
@@ -492,7 +493,7 @@ test("GitHub activity panel degrades gracefully when its image provider is unava
 
 test("the loader obeys one fixed nine-second deadline when a hero image hangs", async ({ page }) => {
   test.setTimeout(20_000);
-  await page.route("**/images/N0ctane-sitting.webp", () => new Promise(() => {}));
+  await page.route("**/images/N0ctane-sitting.webp", () => new Promise<void>(() => {}));
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const started = Date.now();
   await expect(page.locator("[data-site-loader]")).toHaveClass(/is-dismissed/, { timeout: 11_000 });
