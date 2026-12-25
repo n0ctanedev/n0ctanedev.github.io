@@ -14,7 +14,8 @@
     "typecheck": "astro check",
     "test:e2e": "playwright test",
     "predev": "node scripts/convert-assets.mjs",
-    "prebuild": "node scripts/convert-assets.mjs"
+    "prebuild": "node scripts/convert-assets.mjs",
+    "postbuild": "node scripts/prune-png-output.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.1",
