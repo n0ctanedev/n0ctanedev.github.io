@@ -34,6 +34,8 @@ Reviewed the Astro and Starlight configuration, React components, Astro componen
 
 - JavaScript-disabled rendering (loader hidden, homepage H1 and introduction visible).
 - Homepage H1 and top-anchor presence.
+- Exactly one page-level H1 on each of the nine content routes, with no images missing an `alt` attribute and no unnamed links.
+- Restoration of a pre-existing manual scroll-restoration preference, not just the browser default.
 - Branded 404 response and working return-home link.
 - Same-origin navigation destinations across all defined routes.
 - Carousel remains paused while keyboard focus is in its external controls.
