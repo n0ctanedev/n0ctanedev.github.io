@@ -95,6 +95,8 @@ export default function PortfolioHero() {
           src="/backgrounds/hero-dark.webp"
           alt=""
           fetchPriority="high"
+          loading="eager"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
           style={{
             transform: `translate(${(mousePos.x - 0.5) * 20}px, ${(mousePos.y - 0.5) * 20}px) scale(1.09)`,
@@ -107,7 +109,7 @@ export default function PortfolioHero() {
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
           style={{
-            transform: `translate(${(mousePos.x - 0.5) * 20}px, ${(mousePos.y - 0.5) * 20}px)`,
+            transform: `translate(${(mousePos.x - 0.5) * 20}px, ${(mousePos.y - 0.5) * 20}px) scale(1.09)`,
             transition: "transform 0.15s ease-out",
           }}
         />
