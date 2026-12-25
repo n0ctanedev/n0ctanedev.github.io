@@ -75,5 +75,5 @@
 - [x] Add public GitHub profile stats directly below Activity.
 - [x] Move projects into a horizontal looping auto-scroll carousel with arrow controls.
 - [x] Give each non-hero homepage section a 90svh minimum and distinct slanted surface treatment.
-- [ ] Validate lint, typecheck, production build, image conversion, and expanded Playwright coverage in CI.
-- [ ] Merge after the latest PR head passes all required checks.
+- [x] Validate lint, typecheck, production build, image conversion, and expanded Playwright coverage in CI (26 passed, 0 failed).
+- [x] Merge after the latest PR head passes all required checks.
