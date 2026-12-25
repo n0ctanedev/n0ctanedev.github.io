@@ -37,6 +37,11 @@ import { projects } from "../data/projects";
           <h3>{project.name}</h3>
           <p class="project-card__description">{project.description}</p>
           <div class="project-card__tags">{project.tags.map((tag) => <span>{tag}</span>)}</div>
+          <div class="project-card__actions">
+            <span class="project-card__primary">View project <span aria-hidden="true">↗</span></span>
+            <span class="project-card__source">Source code</span>
+          </div>
+          <span class="project-card__corner" aria-hidden="true"></span>
         </article>
       ))}
     </div>
