@@ -288,10 +288,10 @@ test("the loading screen dismisses and scroll reveals activate", async ({ page }
   await expect(loader).toBeVisible();
   await expect(loader).toHaveClass(/is-dismissed/, { timeout: 6000 });
 
-  const focusCard = page.locator('.project-carousel__card:not([aria-hidden="true"])').first();
-  await expect(focusCard).toHaveAttribute("data-reveal");
-  await focusCard.scrollIntoViewIfNeeded();
-  await expect(focusCard).toHaveClass(/is-visible/, { timeout: 3000 });
+  const revealSection = page.locator(".home-activity");
+  await expect(revealSection).toHaveAttribute("data-reveal");
+  await revealSection.scrollIntoViewIfNeeded();
+  await expect(revealSection).toHaveClass(/is-visible/, { timeout: 3000 });
 });
 
 test("project and feature card groups use equal-width tracks", async ({ page }) => {
