@@ -519,7 +519,7 @@ test("light palettes keep accent and muted text at WCAG AA contrast on site surf
       const styles = getComputedStyle(document.documentElement);
       const parse = (value: string): [number, number, number] | null => {
         const normalized = value.trim();
-        const hex = normalized.match(/^#([\\da-f]{6})$/i)?.[1];
+        const hex = normalized.match(/^#([\da-f]{6})$/i)?.[1];
         if (hex) {
           return [
             Number.parseInt(hex.slice(0, 2), 16),
@@ -527,7 +527,7 @@ test("light palettes keep accent and muted text at WCAG AA contrast on site surf
             Number.parseInt(hex.slice(4, 6), 16),
           ];
         }
-        const rgb = normalized.match(/^rgba?\\(\\s*(\\d+(?:\\.\\d+)?)\\s*[, ]+\\s*(\\d+(?:\\.\\d+)?)\\s*[, ]+\\s*(\\d+(?:\\.\\d+)?)/i);
+        const rgb = normalized.match(/^rgba?\(\\s*(\\d+(?:\\.\\d+)?)\\s*[, ]+\\s*(\\d+(?:\\.\\d+)?)\\s*[, ]+\\s*(\\d+(?:\\.\\d+)?)/i);
         if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
         return null;
       };
