@@ -551,3 +551,16 @@ test("light palettes keep accent and muted text at WCAG AA contrast on site surf
     }
   }
 });
+
+
+test("social preview metadata includes a real Open Graph and Twitter image", async ({ page }) => {
+  await page.goto("/");
+  const imageUrl = "https://n0ctanedev.github.io/backgrounds/hero-dark.webp";
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", imageUrl);
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", /futuristic city/i);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", imageUrl);
+  await expect(page.locator('meta[name="twitter:image:alt"]')).toHaveAttribute("content", /futuristic city/i);
+  const response = await page.request.get(imageUrl);
+  expect(response.ok()).toBe(true);
+  expect(response.headers()["content-type"]).toContain("image/webp");
+});
