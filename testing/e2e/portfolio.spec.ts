@@ -314,11 +314,11 @@ test("the loading screen dismisses and scroll reveals activate", async ({ page }
 
 test("project and feature card groups use equal-width tracks", async ({ page }) => {
   await page.goto("/");
-  const focusCards = await page.locator(".home-focus-card").evaluateAll((items) =>
+  const carouselCards = await page.locator(".project-carousel__card:not([aria-hidden='true'])").evaluateAll((items) =>
     items.map((item) => item.getBoundingClientRect().width),
   );
-  expect(focusCards).toHaveLength(3);
-  expect(Math.max(...focusCards) - Math.min(...focusCards)).toBeLessThanOrEqual(1);
+  expect(carouselCards).toHaveLength(4);
+  expect(Math.max(...carouselCards) - Math.min(...carouselCards)).toBeLessThanOrEqual(1);
 
   await page.goto("/projects/");
   const projectCards = await page.locator(".project-card").evaluateAll((items) =>
@@ -343,4 +343,55 @@ test("interior pages keep the footer close to the final content block", async ({
     return footer.getBoundingClientRect().top - content.getBoundingClientRect().bottom;
   });
   expect(gap).toBeLessThanOrEqual(48);
+});
+
+
+test("the loader locks scrolling, starts at the top, and waits for hero WebP assets", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const state = await page.evaluate(() => ({
+    loading: document.documentElement.classList.contains("site-loading"),
+    overflow: getComputedStyle(document.documentElement).overflow,
+    scrollY: window.scrollY,
+  }));
+  expect(state.loading).toBe(true);
+  expect(state.overflow).toBe("hidden");
+  expect(state.scrollY).toBe(0);
+
+  await page.evaluate(() => window.scrollTo(0, 700));
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.locator("[data-site-loader]")).toHaveClass(/is-dismissed/, { timeout: 10000 });
+  await expect(page.locator("html")).not.toHaveClass(/site-loading/);
+
+  const images = await page.locator(".portfolio-home__hero img").evaluateAll((items) =>
+    items.map((item) => {
+      const image = item as HTMLImageElement;
+      return { src: image.currentSrc, loaded: image.complete && image.naturalWidth > 0 };
+    }),
+  );
+  expect(images.length).toBeGreaterThanOrEqual(4);
+  expect(images.every((image) => image.src.endsWith(".webp") && image.loaded)).toBe(true);
+});
+
+test("homepage project rail has working arrows and automatic looping movement", async ({ page }) => {
+  await page.goto("/");
+  const viewport = page.locator("[data-project-viewport]");
+  await expect(page.locator(".project-carousel__card")).toHaveCount(8);
+  const before = await viewport.evaluate((element) => element.scrollLeft);
+  await page.locator("[data-project-next]").click();
+  await expect.poll(() => viewport.evaluate((element) => element.scrollLeft)).toBeGreaterThan(before);
+  await page.waitForTimeout(900);
+  const afterAutoScroll = await viewport.evaluate((element) => element.scrollLeft);
+  expect(afterAutoScroll).toBeGreaterThan(0);
+  await page.locator("[data-project-prev]").click();
+});
+
+test("homepage has full-height slanted sections, activity preview, and GitHub stats", async ({ page }) => {
+  await page.goto("/");
+  for (const selector of [".home-intro", ".home-focus", ".home-activity", ".home-contact"]) {
+    const height = await page.locator(selector).evaluate((element) => element.getBoundingClientRect().height);
+    expect(height).toBeGreaterThanOrEqual((page.viewportSize()?.height ?? 0) * 0.88);
+  }
+  await expect(page.getByRole("heading", { name: /Notes from the process/i })).toBeVisible();
+  await expect(page.locator(".github-stats img")).toHaveAttribute("src", /github-readme-stats/);
+  await expect(page.getByRole("link", { name: /Blogs/i })).toHaveAttribute("href", "/blog/");
 });
