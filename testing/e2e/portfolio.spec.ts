@@ -461,3 +461,41 @@ test("the loader restores the browser's scroll restoration setting", async ({ pa
   await expect(page.locator("[data-site-loader]")).toHaveClass(/is-dismissed/, { timeout: 10000 });
   await expect.poll(() => page.evaluate(() => history.scrollRestoration)).toBe("auto");
 });
+
+
+test("same-origin links resolve to generated pages across the site", async ({ page }) => {
+  test.setTimeout(120_000);
+  const destinations = new Set<string>();
+  for (const route of routes) {
+    await page.goto(route.path);
+    const paths = await page.locator("a[href]").evaluateAll((anchors) => {
+      return anchors.flatMap((anchor) => {
+        const url = new URL((anchor as HTMLAnchorElement).href);
+        return url.origin === location.origin ? [url.pathname + url.search] : [];
+      });
+    });
+    paths.forEach((path) => destinations.add(path));
+  }
+
+  for (const destination of destinations) {
+    const response = await page.context().request.get(new URL(destination, page.url()).toString());
+    expect(response.ok(), `Internal destination did not resolve: ${destination}`).toBe(true);
+  }
+});
+
+test("GitHub activity panel degrades gracefully when its image provider is unavailable", async ({ page }) => {
+  await page.route("https://github-readme-stats.vercel.app/**", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.locator("[data-github-stats]")).toBeHidden();
+  await expect(page.locator("[data-github-stats-fallback]")).toBeVisible();
+});
+
+test("the loader obeys one fixed nine-second deadline when a hero image hangs", async ({ page }) => {
+  test.setTimeout(20_000);
+  await page.route("**/images/N0ctane-sitting.webp", () => new Promise(() => {}));
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const started = Date.now();
+  await expect(page.locator("[data-site-loader]")).toHaveClass(/is-dismissed/, { timeout: 11_000 });
+  expect(Date.now() - started).toBeLessThan(10_500);
+  await expect(page.locator("html")).not.toHaveClass(/site-loading/);
+});
