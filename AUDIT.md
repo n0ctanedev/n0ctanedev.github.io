@@ -28,6 +28,7 @@ Reviewed the Astro and Starlight configuration, React components, Astro componen
 | CI permissions | Pages deployment permissions were granted to the entire validation workflow. | Keep validation read-only and grant Pages/id-token permissions only to the deployment job. |
 | Actions runtime | The workflow used checkout/setup-node v4, which emitted Node 20 deprecation warnings on the current runner runtime. | Upgrade both actions to their current Node 24-compatible major releases. |
 | Documentation | The design guide still described a three-lane home showcase that no longer exists. | Align the homepage architecture description with the live carousel/activity composition. |
+| Social previews | Generated pages had title/description metadata but no Open Graph or Twitter image URL. | Add global share-preview image and alternative text using the site's existing hero artwork; verify the asset resolves. |
 
 ## Regression coverage added
 
