@@ -913,6 +913,8 @@ html[data-theme="light"] .portfolio-home__hero [data-hero-overlay] {
   visibility: hidden;
   pointer-events: none;
 }
+body:has(.site-loader-nojs) .site-loader { display: none !important; }
+.page-not-found { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
 .site-loader__content {
   display: grid;
   width: min(19rem, calc(100% - 3rem));
