@@ -518,13 +518,18 @@ test("light palettes keep accent and muted text at WCAG AA contrast on site surf
     const result = await page.evaluate(() => {
       const styles = getComputedStyle(document.documentElement);
       const parse = (value: string): [number, number, number] | null => {
-        const match = value.trim().match(/^#([\\da-f]{6})$/i);
-        if (!match) return null;
-        return [
-          Number.parseInt(match[1].slice(0, 2), 16),
-          Number.parseInt(match[1].slice(2, 4), 16),
-          Number.parseInt(match[1].slice(4, 6), 16),
-        ];
+        const normalized = value.trim();
+        const hex = normalized.match(/^#([\\da-f]{6})$/i)?.[1];
+        if (hex) {
+          return [
+            Number.parseInt(hex.slice(0, 2), 16),
+            Number.parseInt(hex.slice(2, 4), 16),
+            Number.parseInt(hex.slice(4, 6), 16),
+          ];
+        }
+        const rgb = normalized.match(/^rgba?\\(\\s*(\\d+(?:\\.\\d+)?)\\s*[, ]+\\s*(\\d+(?:\\.\\d+)?)\\s*[, ]+\\s*(\\d+(?:\\.\\d+)?)/i);
+        if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+        return null;
       };
       const luminance = (color: [number, number, number]) => {
         const channels = color.map((channel) => {
@@ -557,7 +562,7 @@ test("light palettes keep accent and muted text at WCAG AA contrast on site surf
     });
 
     for (const [token, ratio] of Object.entries(result.ratios)) {
-      expect(ratio, `${palette} ${token} contrast ratio; colors=${JSON.stringify(result.colors)}, backgrounds=${JSON.stringify(result.backgrounds)}`)
+      expect(ratio, `${palette} ${token}; colors=${JSON.stringify(result.colors)}; backgrounds=${JSON.stringify(result.backgrounds)}`)
         .not.toBeNull();
       expect(ratio!, `${palette} ${token} contrast ratio`).toBeGreaterThanOrEqual(4.5);
     }
