@@ -475,7 +475,7 @@ test("same-origin links resolve to generated pages across the site", async ({ pa
         return url.origin === location.origin ? [url.pathname + url.search] : [];
       });
     });
-    paths.forEach((path) => destinations.add(path));
+    for (const path of paths) destinations.add(path);
   }
 
   for (const destination of destinations) {
