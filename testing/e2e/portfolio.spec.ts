@@ -564,7 +564,7 @@ test("light palettes keep accent and muted text at WCAG AA contrast on site surf
     for (const [token, ratio] of Object.entries(result.ratios)) {
       expect(ratio, `${palette} ${token}; colors=${JSON.stringify(result.colors)}; backgrounds=${JSON.stringify(result.backgrounds)}`)
         .not.toBeNull();
-      expect(ratio!, `${palette} ${token} contrast ratio`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio ?? 0, `${palette} ${token} contrast ratio`).toBeGreaterThanOrEqual(4.5);
     }
 
     await appearanceControl.click();
