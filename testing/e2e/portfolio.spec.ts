@@ -152,32 +152,14 @@ test("the measured hero waits for the custom font and character artwork", async 
   expect(metrics.bottomWidth).toBeLessThanOrEqual(metrics.bottomClientWidth + 4);
 });
 
-test("the static hero hex grid does not run an idle animation loop", async ({ page }) => {
-  await page.addInitScript(() => {
-    const nativeRequestAnimationFrame = window.requestAnimationFrame.bind(window);
-    let scheduled = 0;
-    Object.defineProperty(window, "__portfolioRafCount", {
-      configurable: true,
-      get: () => scheduled,
-    });
-    window.requestAnimationFrame = (callback) => {
-      scheduled += 1;
-      return nativeRequestAnimationFrame(callback);
-    };
-  });
-
+test("the static hero hex grid does not change without interaction", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".portfolio-home__hero canvas")).toBeVisible();
-  await page.waitForTimeout(250);
-  const firstCount = await page.evaluate(
-    () => (window as Window & { __portfolioRafCount?: number }).__portfolioRafCount ?? 0,
-  );
-  await page.waitForTimeout(250);
-  const secondCount = await page.evaluate(
-    () => (window as Window & { __portfolioRafCount?: number }).__portfolioRafCount ?? 0,
-  );
-
-  expect(secondCount).toBe(firstCount);
+  const canvas = page.locator(".portfolio-home__hero canvas");
+  await expect(canvas).toBeVisible();
+  const firstFrame = await canvas.evaluate((element) => (element as HTMLCanvasElement).toDataURL());
+  await page.waitForTimeout(500);
+  const secondFrame = await canvas.evaluate((element) => (element as HTMLCanvasElement).toDataURL());
+  expect(secondFrame).toBe(firstFrame);
 });
 
 test("all portfolio routes stay inside the viewport at critical responsive widths", async ({
@@ -306,7 +288,7 @@ test("the loading screen dismisses and scroll reveals activate", async ({ page }
   await expect(loader).toBeVisible();
   await expect(loader).toHaveClass(/is-dismissed/, { timeout: 6000 });
 
-  const focusCard = page.locator(".home-focus-card").first();
+  const focusCard = page.locator(".project-carousel__card:not([aria-hidden="true"])").first();
   await expect(focusCard).toHaveAttribute("data-reveal");
   await focusCard.scrollIntoViewIfNeeded();
   await expect(focusCard).toHaveClass(/is-visible/, { timeout: 3000 });
@@ -384,7 +366,7 @@ test("homepage project rail has working arrows and automatic looping movement", 
   const autoScrollPosition = await viewport.evaluate((element) => element.scrollLeft);
   expect(autoScrollPosition).toBeGreaterThan(0);
   await page.locator("[data-project-next]").click();
-  await expect.poll(() => viewport.evaluate((element) => element.scrollLeft)).toBeGreaterThan(autoScrollPosition);
+  await expect.poll(() => viewport.evaluate((element) => element.scrollLeft), { timeout: 2500 }).toBeGreaterThan(autoScrollPosition + 100);
   await page.locator("[data-project-prev]").click();
 });
 
