@@ -52,3 +52,16 @@ Run the checks available in the project before requesting review:
 - Default Overdrive palette, loader dismissal, route entry/reveal behavior, filled cursor modes, equal card tracks, and compact footer rhythm.
 
 The pull request must state which checks actually ran and disclose any checks that could not be run.
+
+
+## Homepage experience contract (2026 refresh)
+
+- Brand accents must include visible violet/purple alongside teal; the N0ctane palette is intentionally brighter and neon-forward, distinct from the calmer Soft palette and the high-intensity Overdrive palette.
+- The hero's dark/light city art and character artwork are delivered as WebP. Keep original PNG masters as conversion sources; `scripts/convert-assets.mjs` must generate the WebP assets before both dev and production builds.
+- The loading overlay locks document scrolling and resets restored scroll to the top. It may dismiss only after the hero images have loaded and decoded and fonts are ready, with a bounded safety timeout.
+- The hero image is scaled beyond the parallax translation distance so no exposed edge can appear. Its intermediate wash is a tinted, palette-aware glass treatment, not a neutral black/white overlay.
+- The homepage second section is the featured-project carousel: horizontal, auto-moving, seamlessly looping, manually navigable, pause-on-hover/focus, and paused when reduced motion is requested.
+- The Activity section previews actual published blog entries only, links to the blog index, and is followed immediately by public GitHub stats. Never fabricate blog posts or statistics.
+- Homepage content sections (excluding the hero) target at least 90svh and use alternating surface treatments with diagonal/slanted section boundaries. Keep narrow layouts usable and content-driven when necessary.
+- Card spotlight CSS custom properties must interpolate smoothly in both directions; do not snap radial-gradient coordinates on pointer movement or leave.
+- Keep the homepage's main-frame top inset minimal (16px maximum on interior routes; zero on the full-bleed home hero) and do not add a second bottom gap after the footer.
