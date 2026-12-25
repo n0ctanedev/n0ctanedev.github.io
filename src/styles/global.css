@@ -1294,7 +1294,7 @@ html[data-theme="light"] .portfolio-home__hero [data-hero-backdrop] {
 }
 .carousel-controls button:hover { transform:translateY(-2px); border-color:var(--site-secondary); background:color-mix(in srgb,var(--site-secondary) 16%,var(--site-surface)); }
 .project-carousel { width:100%; min-width:0; }
-.project-carousel__viewport { overflow-x:auto; overflow-y:hidden; scrollbar-width:none; scroll-snap-type:x mandatory; overscroll-behavior-inline:contain; }
+.project-carousel__viewport { overflow-x:auto; overflow-y:hidden; scrollbar-width:none; scroll-snap-type:none; overscroll-behavior-inline:contain; scroll-behavior:auto; }
 .project-carousel__viewport::-webkit-scrollbar { display:none; }
 .project-carousel__track { display:flex; width:max-content; gap:1rem; padding:.5rem .15rem 1.5rem; }
 .project-carousel__card { flex:0 0 clamp(290px,31vw,370px); width:clamp(290px,31vw,370px); min-height:23rem; scroll-snap-align:start; }
