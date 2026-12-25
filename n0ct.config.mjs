@@ -48,7 +48,6 @@ const config = {
         ],
       },
     ],
-    disable404Route: true,
     components: {
       PageTitle: "./src/components/StarlightPageTitle.astro",
       Footer: "./src/components/SiteFooter.astro",
