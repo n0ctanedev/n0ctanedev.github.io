@@ -729,7 +729,6 @@ function HexCanvas({
   return (
     <canvas
       ref={canvasRef}
-      role="presentation"
       className="absolute inset-0 w-full h-full"
       style={{ pointerEvents: "none" }}
     />
@@ -760,7 +759,7 @@ export function Hexagons({
   className = "",
 }: HexagonsProps) {
   return (
-    <div className={`absolute inset-0 overflow-hidden ${className}`}>
+    <div className={`absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
       <HexCanvas
         hexColor={hexColor}
         hexBorderColor={hexBorderColor}
