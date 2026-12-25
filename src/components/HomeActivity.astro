@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 const entries = (await getCollection("docs"))
   .filter((entry) => entry.id.startsWith("blog/") && !entry.data.draft)
-  .sort((a, b) => b.id.localeCompare(a.id))
+  .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0) || a.data.title.localeCompare(b.data.title))
   .slice(0, 3);
 ---
 <div class="activity-preview" data-reveal>
