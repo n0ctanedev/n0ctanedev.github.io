@@ -26,6 +26,7 @@ Reviewed the Astro and Starlight configuration, React components, Astro componen
 | External dependency | The GitHub stats image had no graceful failure state. | Hide a failed image and expose a concise profile-link fallback. |
 | CI isolation | Every branch shared one Actions concurrency group, so a PR run could cancel a production deployment. | Scope concurrency to the Git ref. |
 | CI permissions | Pages deployment permissions were granted to the entire validation workflow. | Keep validation read-only and grant Pages/id-token permissions only to the deployment job. |
+| Actions runtime | The workflow used checkout/setup-node v4, which emitted Node 20 deprecation warnings on the current runner runtime. | Upgrade both actions to their current Node 24-compatible major releases. |
 | Documentation | The design guide still described a three-lane home showcase that no longer exists. | Align the homepage architecture description with the live carousel/activity composition. |
 
 ## Regression coverage added
