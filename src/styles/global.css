@@ -1331,6 +1331,7 @@ html[data-theme="light"] .portfolio-home__hero [data-hero-backdrop] {
 .github-stats__heading p:last-child { margin:.35rem 0 0; color:var(--site-muted); font-size:.85rem; }
 .github-stats > a { display:block; min-width:0; }
 .github-stats img { display:block; width:100%; max-width:100%; height:auto; }
+.github-stats img[hidden] { display: none !important; }
 .github-stats__fallback { display: block; color: var(--site-muted); font-size: .85rem; line-height: 1.6; }
 .github-stats__fallback[hidden] { display: none; }
 
