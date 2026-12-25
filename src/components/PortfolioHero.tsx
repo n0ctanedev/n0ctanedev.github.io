@@ -219,8 +219,8 @@ export default function PortfolioHero() {
                 <GlitchText
                   text="N0ctane"
                   mode="active"
-                  colorA="purple"
-                  colorB="cyan"
+                  colorA="#b66cff"
+                  colorB="#20f5df"
                   glowColor="#a855f7"
                   neon
                   neonFlicker
