@@ -77,6 +77,10 @@ import { projects } from "../data/projects";
     root.addEventListener("focusout", (event) => {
       if (!root.contains(event.relatedTarget as Node | null)) paused = false;
     });
+    previous?.addEventListener("pointerenter", () => { paused = true; });
+    next?.addEventListener("pointerenter", () => { paused = true; });
+    previous?.addEventListener("pointerleave", () => { paused = false; });
+    next?.addEventListener("pointerleave", () => { paused = false; });
     previous?.addEventListener("click", () => viewport.scrollBy({ left: -Math.min(420, viewport.clientWidth * 0.8), behavior: reduceMotion.matches ? "auto" : "smooth" }));
     next?.addEventListener("click", () => viewport.scrollBy({ left: Math.min(420, viewport.clientWidth * 0.8), behavior: reduceMotion.matches ? "auto" : "smooth" }));
     reduceMotion.addEventListener("change", () => reduceMotion.matches ? stop() : start());
