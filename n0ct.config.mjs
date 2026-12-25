@@ -53,6 +53,36 @@ const config = {
       Footer: "./src/components/SiteFooter.astro",
     },
     customCss: ["./src/styles/global.css"],
+    head: [
+      {
+        tag: "meta",
+        attrs: {
+          property: "og:image",
+          content: "https://n0ctanedev.github.io/backgrounds/hero-dark.webp",
+        },
+      },
+      {
+        tag: "meta",
+        attrs: {
+          property: "og:image:alt",
+          content: "A neon-lit futuristic city at night, used as the N0ctane portfolio hero artwork.",
+        },
+      },
+      {
+        tag: "meta",
+        attrs: {
+          name: "twitter:image",
+          content: "https://n0ctanedev.github.io/backgrounds/hero-dark.webp",
+        },
+      },
+      {
+        tag: "meta",
+        attrs: {
+          name: "twitter:image:alt",
+          content: "A neon-lit futuristic city at night, used as the N0ctane portfolio hero artwork.",
+        },
+      },
+    ],
     pagefind: true,
   },
 
