@@ -522,7 +522,14 @@ test("light palettes keep accent and muted text at WCAG AA contrast on site surf
       const styles = getComputedStyle(document.documentElement);
       const parse = (value: string): [number, number, number] | null => {
         const normalized = value.trim();
-        const hex = normalized.match(/^#([\da-f]{6})$/i)?.[1];
+        const hex = normalized.match(/^#([\da-f]{3}|[\da-f]{6})$/i)?.[1];
+        if (hex?.length === 3) {
+          return [
+            Number.parseInt(hex[0] + hex[0], 16),
+            Number.parseInt(hex[1] + hex[1], 16),
+            Number.parseInt(hex[2] + hex[2], 16),
+          ];
+        }
         if (hex) {
           return [
             Number.parseInt(hex.slice(0, 2), 16),
