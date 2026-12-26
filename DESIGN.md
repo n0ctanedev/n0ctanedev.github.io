@@ -6,7 +6,7 @@ A polished developer portfolio with an editorial, technical, cyber-inspired char
 
 ## Information architecture
 
-- `/`: landing page with the original centered "I [character] AM / N0ctane" hero, a three-lane work showcase, selected projects, and contact CTA.
+- `/`: landing page with the original centered "I [character] AM / N0ctane" hero, builder introduction, looping featured-project carousel, published-activity preview with public GitHub stats, and contact CTA.
 - `/about/`: concise biography and public profile links.
 - `/projects/`: selected work index.
 - `/projects/starlight-n0ct/`, `/projects/n0metry/`, `/projects/memory-n0tes/`, `/projects/n0ctos/`: one concise summary page per selected project.
@@ -61,7 +61,7 @@ Use locally vendored Pixelarticons SVG artwork through CSS `cursor: url()` rules
 
 ## Homepage experience
 
-The homepage keeps the original character/title composition as its visual anchor. The shared Starlight page title must not appear above it. Section two is a horizontal looping project carousel with manual arrow controls. The Activity section previews real published blog posts, links to the blog index, and displays live public GitHub stats beneath it. All card collections use consistent tracks and equal sizing.
+The homepage keeps the original character/title composition as its visual anchor and provides the page-level H1. The shared Starlight page title must not appear above it. The first content section introduces the builder; section two is a horizontal looping project carousel with manual arrow controls; section three previews real published blog posts, links to the blog index, and displays public GitHub stats beneath it; the final section is a contact CTA. The homepage top anchor must resolve for skip navigation. All card collections use consistent tracks and equal sizing.
 
 A short branded loader covers the initial asset/font hand-off and is bounded by a fallback. Interior pages use compact footer spacing; short pages must not be stretched by large viewport-based minimum heights.
 

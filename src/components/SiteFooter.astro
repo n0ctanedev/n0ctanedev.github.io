@@ -22,6 +22,7 @@ const year = new Date().getFullYear();
   </div>
 </footer>
 
+<noscript><span class="site-loader-nojs" aria-hidden="true"></span></noscript>
 <div class="site-loader" data-site-loader role="status" aria-label="Loading N0ctane portfolio">
   <div class="site-loader__content">
     <span class="site-loader__wordmark">N0<span>CTANE</span></span>
@@ -35,6 +36,8 @@ const year = new Date().getFullYear();
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const loader = document.querySelector<HTMLElement>("[data-site-loader]");
   const startedAt = performance.now();
+  const hardDeadline = startedAt + 9000;
+  const previousScrollRestoration = history.scrollRestoration;
   let loaderFinished = false;
 
   // Browser scroll restoration can reopen the page halfway down. The loader is
@@ -43,6 +46,17 @@ const year = new Date().getFullYear();
     history.scrollRestoration = "manual";
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     root.classList.add("site-loading");
+  }
+
+  const githubStatsImage = document.querySelector<HTMLImageElement>("[data-github-stats]");
+  const githubStatsFallback = document.querySelector<HTMLElement>("[data-github-stats-fallback]");
+  if (githubStatsImage && githubStatsFallback) {
+    const showStatsFallback = () => {
+      githubStatsImage.hidden = true;
+      githubStatsFallback.hidden = false;
+    };
+    githubStatsImage.addEventListener("error", showStatsFallback, { once: true });
+    if (githubStatsImage.complete && githubStatsImage.naturalWidth === 0) showStatsFallback();
   }
 
   const revealTargets = document.querySelectorAll<HTMLElement>(
@@ -113,12 +127,15 @@ const year = new Date().getFullYear();
     const minimumDisplay = new Promise<void>((resolve) =>
       window.setTimeout(resolve, Math.max(0, 620 - (performance.now() - startedAt))),
     );
-    const safetyLimit = new Promise<void>((resolve) => window.setTimeout(resolve, 9000));
+    const safetyLimit = new Promise<void>((resolve) =>
+      window.setTimeout(resolve, Math.max(0, hardDeadline - performance.now())),
+    );
     await Promise.race([Promise.all([decodeHeroAssets(), minimumDisplay]), safetyLimit]);
     loader?.classList.add("is-dismissed");
     root.classList.remove("site-loading");
     document.body.classList.remove("site-loading");
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    history.scrollRestoration = previousScrollRestoration;
   };
 
   if (loader) {

@@ -78,17 +78,17 @@
 }
 :root[data-n0ct-theme="soft"][data-theme="light"] {
   color-scheme: light;
-  --site-accent: #567e79;
-  --site-secondary: #766a92;
-  --site-warm: #9b7055;
+  --site-accent: #4f736f;
+  --site-secondary: #72678e;
+  --site-warm: #8b644c;
   --site-bg: #f3f0f7;
   --site-surface: #fffcff;
   --site-surface-raised: #ffffff;
   --site-text: #342f40;
-  --site-muted: #736f80;
+  --site-muted: #6e6a7b;
   --site-border: rgba(65, 55, 86, 0.14);
   --site-border-strong: rgba(65, 55, 86, 0.26);
-  --site-glow: rgba(86, 126, 121, 0.06);
+  --site-glow: rgba(79, 115, 111, 0.06);
 }
 :root[data-n0ct-theme="overdrive"][data-theme="dark"] {
   color-scheme: dark;
@@ -913,6 +913,8 @@ html[data-theme="light"] .portfolio-home__hero [data-hero-overlay] {
   visibility: hidden;
   pointer-events: none;
 }
+body:has(.site-loader-nojs) .site-loader { display: none !important; }
+.page-not-found { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
 .site-loader__content {
   display: grid;
   width: min(19rem, calc(100% - 3rem));
@@ -1166,9 +1168,9 @@ body:has([data-blog-page]) .content-panel:first-of-type {
   --site-glow: rgba(164, 92, 255, .24);
 }
 :root[data-n0ct-theme="n0ctane"][data-theme="light"] {
-  --site-accent: #087f79;
+  --site-accent: #087974;
   --site-secondary: #7532c6;
-  --site-warm: #b84786;
+  --site-warm: #b14481;
   --site-bg: #f2effb;
   --site-surface: #fbfaff;
   --site-surface-raised: #ffffff;
@@ -1329,6 +1331,9 @@ html[data-theme="light"] .portfolio-home__hero [data-hero-backdrop] {
 .github-stats__heading p:last-child { margin:.35rem 0 0; color:var(--site-muted); font-size:.85rem; }
 .github-stats > a { display:block; min-width:0; }
 .github-stats img { display:block; width:100%; max-width:100%; height:auto; }
+.github-stats img[hidden] { display: none !important; }
+.github-stats__fallback { display: block; color: var(--site-muted); font-size: .85rem; line-height: 1.6; }
+.github-stats__fallback[hidden] { display: none; }
 
 /* CSS custom properties are registered so spotlight movement interpolates instead of snapping. */
 @property --spotlight-x { syntax:"<percentage>"; inherits:false; initial-value:50%; }

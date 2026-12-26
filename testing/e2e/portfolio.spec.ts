@@ -396,3 +396,215 @@ test("N0ctane theme exposes its electric violet brand accent", async ({ page }) 
   expect(tokens.secondary).toBe("#b66cff");
   await expect(page.locator(".portfolio-home__hero .glitch-wrapper")).toBeVisible();
 });
+
+
+test("the homepage has a semantic H1 and a valid top anchor", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "N0ctane" })).toBeVisible();
+  await expect(page.locator("#_top")).toHaveCount(1);
+});
+
+test("the site remains readable when JavaScript is disabled", async ({ browser }) => {
+  const context = await browser.newContext({
+    baseURL: "http://127.0.0.1:4321",
+    javaScriptEnabled: false,
+    viewport: { width: 1280, height: 900 },
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("[data-site-loader]")).toBeHidden();
+    await expect(page.getByRole("heading", { level: 1, name: "N0ctane" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Curious by default/i })).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+test("unknown routes render the branded 404 page", async ({ page }) => {
+  const response = await page.goto("/this-route-does-not-exist/");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: /404|page not found/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /back to the homepage/i })).toHaveAttribute("href", "/");
+});
+
+test("carousel autoplay stays paused while keyboard focus is inside the controls", async ({ page }) => {
+  await page.goto("/");
+  const viewport = page.locator("[data-project-viewport]");
+  const next = page.locator("[data-project-next]");
+  await next.focus();
+  const before = await viewport.evaluate((element) => element.scrollLeft);
+  await page.mouse.move(8, 8);
+  await page.waitForTimeout(700);
+  const after = await viewport.evaluate((element) => element.scrollLeft);
+  expect(Math.abs(after - before)).toBeLessThanOrEqual(1);
+});
+
+test("same-page fragment links resolve on every portfolio route", async ({ page }) => {
+  for (const route of routes) {
+    await page.goto(route.path);
+    const missing = await page.locator("a[href*='#']").evaluateAll((anchors) => {
+      return anchors.flatMap((anchor) => {
+        const url = new URL((anchor as HTMLAnchorElement).href);
+        if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) {
+          return [];
+        }
+        const id = decodeURIComponent(url.hash.slice(1));
+        return document.getElementById(id) ? [] : [{ href: url.href, text: anchor.textContent?.trim() }];
+      });
+    });
+    expect(missing, `Broken same-page fragment link on ${route.path}`).toEqual([]);
+  }
+});
+
+test("the loader restores the browser's previous scroll restoration setting", async ({ page }) => {
+  await page.addInitScript(() => {
+    history.scrollRestoration = "manual";
+  });
+  await page.goto("/");
+  await expect(page.locator("[data-site-loader]")).toHaveClass(/is-dismissed/, { timeout: 10000 });
+  await expect.poll(() => page.evaluate(() => history.scrollRestoration)).toBe("manual");
+});
+
+
+test("same-origin links resolve to generated pages across the site", async ({ page }) => {
+  test.setTimeout(120_000);
+  const destinations = new Set<string>();
+  for (const route of routes) {
+    await page.goto(route.path);
+    const paths = await page.locator("a[href]").evaluateAll((anchors) => {
+      return anchors.flatMap((anchor) => {
+        const url = new URL((anchor as HTMLAnchorElement).href);
+        return url.origin === location.origin ? [url.pathname + url.search] : [];
+      });
+    });
+    for (const path of paths) destinations.add(path);
+  }
+
+  for (const destination of destinations) {
+    const response = await page.context().request.get(new URL(destination, page.url()).toString());
+    expect(response.ok(), `Internal destination did not resolve: ${destination}`).toBe(true);
+  }
+});
+
+test("GitHub activity panel degrades gracefully when its image provider is unavailable", async ({ page }) => {
+  await page.route("https://github-readme-stats.vercel.app/**", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.locator("[data-github-stats]")).toBeHidden();
+  await expect(page.locator("[data-github-stats-fallback]")).toBeVisible();
+});
+
+test("the loader obeys one fixed nine-second deadline when a hero image hangs", async ({ page }) => {
+  test.setTimeout(20_000);
+  await page.route("**/images/N0ctane-sitting.webp", () => new Promise<void>(() => {}));
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const started = Date.now();
+  await expect(page.locator("[data-site-loader]")).toHaveClass(/is-dismissed/, { timeout: 11_000 });
+  expect(Date.now() - started).toBeLessThan(10_500);
+  await expect(page.locator("html")).not.toHaveClass(/site-loading/);
+});
+
+
+test("light palettes keep accent and muted text at WCAG AA contrast on site surfaces", async ({ page }) => {
+  await page.goto("/");
+  const root = page.locator("html");
+  const paletteControl = page.locator("header.header [data-n0ct-theme-select]");
+  const appearanceControl = page.locator("header.header [data-n0ct-mode-toggle]");
+
+  for (const palette of ["soft", "n0ctane", "overdrive"]) {
+    await paletteControl.selectOption(palette);
+    await expect(root).toHaveAttribute("data-n0ct-theme", palette);
+    await expect(root).toHaveAttribute("data-theme", "dark");
+    await appearanceControl.click();
+    await expect(root).toHaveAttribute("data-theme", "light");
+
+    const result = await page.evaluate(() => {
+      const styles = getComputedStyle(document.documentElement);
+      const parse = (value: string): [number, number, number] | null => {
+        const normalized = value.trim();
+        const hex = normalized.match(/^#([\da-f]{3}|[\da-f]{6})$/i)?.[1];
+        if (hex?.length === 3) {
+          return [
+            Number.parseInt(hex[0] + hex[0], 16),
+            Number.parseInt(hex[1] + hex[1], 16),
+            Number.parseInt(hex[2] + hex[2], 16),
+          ];
+        }
+        if (hex) {
+          return [
+            Number.parseInt(hex.slice(0, 2), 16),
+            Number.parseInt(hex.slice(2, 4), 16),
+            Number.parseInt(hex.slice(4, 6), 16),
+          ];
+        }
+        const rgb = normalized.match(/^rgba?\(\s*(\d+(?:\.\d+)?)\s*[, ]+\s*(\d+(?:\.\d+)?)\s*[, ]+\s*(\d+(?:\.\d+)?)/i);
+        if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+        return null;
+      };
+      const luminance = (color: [number, number, number]) => {
+        const channels = color.map((channel) => {
+          const value = channel / 255;
+          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+      };
+      const ratio = (foreground: string, background: string) => {
+        const fg = parse(foreground);
+        const bg = parse(background);
+        if (!fg || !bg) return null;
+        const a = luminance(fg);
+        const b = luminance(bg);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      };
+      const backgrounds = ["--site-bg", "--site-surface", "--site-surface-raised"]
+        .map((token) => styles.getPropertyValue(token).trim());
+      const tokens = ["--site-accent", "--site-secondary", "--site-warm", "--site-muted"];
+      const colors = Object.fromEntries(tokens.map((token) => [
+        token,
+        styles.getPropertyValue(token).trim(),
+      ]));
+      const ratios = Object.fromEntries(tokens.map((token) => {
+        const foreground = styles.getPropertyValue(token).trim();
+        const values = backgrounds.map((background) => ratio(foreground, background));
+        return [token, values.some((value) => value === null) ? null : Math.min(...values as number[])];
+      }));
+      return { colors, backgrounds, ratios };
+    });
+
+    for (const [token, ratio] of Object.entries(result.ratios)) {
+      expect(ratio, `${palette} ${token}; colors=${JSON.stringify(result.colors)}; backgrounds=${JSON.stringify(result.backgrounds)}`)
+        .not.toBeNull();
+      expect(ratio ?? 0, `${palette} ${token} contrast ratio`).toBeGreaterThanOrEqual(4.5);
+    }
+
+    await appearanceControl.click();
+    await expect(root).toHaveAttribute("data-theme", "dark");
+  }
+});
+
+
+
+test("all published routes have one H1, named links, and explicit image alternatives", async ({ page }) => {
+  for (const route of routes) {
+    await page.goto(route.path);
+    await expect(page.locator("h1")).toHaveCount(1);
+    const audit = await page.evaluate(() => {
+      const missingImageAlt = Array.from(document.querySelectorAll("img"))
+        .filter((image) => !image.hasAttribute("alt"))
+        .map((image) => image.getAttribute("src") ?? "(missing src)");
+      const unnamedLinks = Array.from(document.querySelectorAll("a[href]"))
+        .filter((anchor) => {
+          const link = anchor as HTMLAnchorElement;
+          const hasText = Boolean(link.textContent?.trim());
+          const hasLabel = Boolean(link.getAttribute("aria-label")?.trim());
+          const hasImageLabel = Array.from(link.querySelectorAll("img[alt]"))
+            .some((image) => Boolean(image.getAttribute("alt")?.trim()));
+          return !hasText && !hasLabel && !hasImageLabel;
+        })
+        .map((anchor) => (anchor as HTMLAnchorElement).href);
+      return { missingImageAlt, unnamedLinks };
+    });
+    expect(audit.missingImageAlt, `Images without alt text on ${route.path}`).toEqual([]);
+    expect(audit.unnamedLinks, `Links without an accessible name on ${route.path}`).toEqual([]);
+  }
+});

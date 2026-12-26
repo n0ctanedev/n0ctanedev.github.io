@@ -85,8 +85,6 @@ export default function PortfolioHero() {
     };
   }, []);
 
-  const textVisible = topFS > 0 && bottomFS > 0;
-
   return (
     <div className="relative overflow-hidden">
       <div className="relative min-h-svh">
@@ -125,7 +123,6 @@ export default function PortfolioHero() {
           borderGlowEffect
           borderGlowColor="#00f3ff"
           borderGlowRadius={10}
-          overlay
         />
 
         <div className="relative z-10 flex min-h-svh items-center justify-center p-4">
@@ -179,19 +176,14 @@ export default function PortfolioHero() {
               N0ctane
             </div>
 
-            <div
-              style={{
-                opacity: textVisible ? 1 : 0,
-                transition: "opacity 0.3s ease",
-              }}
-            >
+            <div style={{ opacity: 1, transition: "opacity 0.3s ease" }}>
               <div
                 className="flex"
                 data-hero-line="top"
                 style={{
                   gap: "0.2em",
                   alignItems: "center",
-                  fontSize: topFS || BASE_FS,
+                  fontSize: topFS || "clamp(1.5rem, 8vw, 100px)",
                   fontFamily: "var(--font-circuit-forem)",
                   fontWeight: 900,
                   lineHeight: 1,
@@ -202,14 +194,15 @@ export default function PortfolioHero() {
                 <img
                   src="/images/N0ctane-sitting.webp"
                   alt=""
-                  style={{ height: (topFS || BASE_FS) * 1.08, width: "auto" }}
+                  style={{ height: topFS ? topFS * 1.08 : "clamp(1.62rem, 8.64vw, 108px)", width: "auto" }}
                 />
                 <span>AM</span>
               </div>
-              <div
+              <h1
                 data-hero-line="bottom"
                 style={{
-                  fontSize: bottomFS || BASE_FS,
+                  margin: 0,
+                  fontSize: bottomFS || "clamp(1.5rem, 8vw, 100px)",
                   fontFamily: "var(--font-circuit-forem)",
                   fontWeight: 900,
                   lineHeight: 1,
@@ -227,7 +220,7 @@ export default function PortfolioHero() {
                 >
                   N0ctane
                 </GlitchText>
-              </div>
+              </h1>
             </div>
           </div>
           <a className="hero-scroll-cue" href="#home-intro" aria-label="Scroll to explore the portfolio">

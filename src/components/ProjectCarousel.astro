@@ -2,7 +2,7 @@
 import { projects } from "../data/projects";
 ---
 <div class="project-carousel" data-project-carousel>
-  <div class="project-carousel__viewport" data-project-viewport tabindex="0" aria-label="Featured projects">
+  <div class="project-carousel__viewport" data-project-viewport role="region" tabindex="0" aria-label="Featured projects">
     <div class="project-carousel__track" data-project-track>
       {projects.map((project, index) => (
         <article class="project-card project-carousel__card" data-project={project.slug} data-reveal>
@@ -54,35 +54,74 @@ import { projects } from "../data/projects";
   const previous = document.querySelector<HTMLButtonElement>("[data-project-prev]");
   const next = document.querySelector<HTMLButtonElement>("[data-project-next]");
   if (root && viewport && track) {
+    const interactionSurface = root.closest<HTMLElement>(".home-focus") ?? root;
     let paused = false;
+    let hovered = false;
+    let focused = false;
+    let manualNavigation = false;
+    let resumeTimer = 0;
     let frame = 0;
     let last = 0;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const halfWidth = () => track.scrollWidth / 2;
     const step = (time: number) => {
+      if (paused || reduceMotion.matches || document.hidden) {
+        frame = 0;
+        return;
+      }
       if (!last) last = time;
       const delta = Math.min(time - last, 40);
       last = time;
-      if (!paused && !reduceMotion.matches) {
-        viewport.scrollLeft += delta * 0.035;
-        if (viewport.scrollLeft >= halfWidth()) viewport.scrollLeft -= halfWidth();
-      }
+      viewport.scrollLeft += delta * 0.035;
+      const loopWidth = halfWidth();
+      if (loopWidth > 0 && viewport.scrollLeft >= loopWidth) viewport.scrollLeft -= loopWidth;
       frame = window.requestAnimationFrame(step);
     };
     const stop = () => { if (frame) window.cancelAnimationFrame(frame); frame = 0; };
-    const start = () => { if (!frame && !reduceMotion.matches) frame = window.requestAnimationFrame(step); };
-    root.addEventListener("pointerenter", () => { paused = true; });
-    root.addEventListener("pointerleave", () => { paused = false; });
-    root.addEventListener("focusin", () => { paused = true; });
-    root.addEventListener("focusout", (event) => {
-      if (!root.contains(event.relatedTarget as Node | null)) paused = false;
+    const start = () => {
+      if (!frame && !paused && !reduceMotion.matches && !document.hidden) {
+        last = 0;
+        frame = window.requestAnimationFrame(step);
+      }
+    };
+    const syncPaused = () => {
+      paused = hovered || focused || manualNavigation;
+      if (paused) stop();
+      else start();
+    };
+    const navigate = (direction: -1 | 1) => {
+      manualNavigation = true;
+      syncPaused();
+      window.clearTimeout(resumeTimer);
+      viewport.scrollBy({
+        left: direction * Math.min(420, viewport.clientWidth * 0.8),
+        behavior: reduceMotion.matches ? "auto" : "smooth",
+      });
+      resumeTimer = window.setTimeout(() => {
+        manualNavigation = false;
+        syncPaused();
+      }, 900);
+    };
+    interactionSurface.addEventListener("pointerenter", () => {
+      hovered = true;
+      syncPaused();
     });
-    previous?.addEventListener("pointerenter", () => { paused = true; });
-    next?.addEventListener("pointerenter", () => { paused = true; });
-    previous?.addEventListener("pointerleave", () => { paused = false; });
-    next?.addEventListener("pointerleave", () => { paused = false; });
-    previous?.addEventListener("click", () => viewport.scrollBy({ left: -Math.min(420, viewport.clientWidth * 0.8), behavior: reduceMotion.matches ? "auto" : "smooth" }));
-    next?.addEventListener("click", () => viewport.scrollBy({ left: Math.min(420, viewport.clientWidth * 0.8), behavior: reduceMotion.matches ? "auto" : "smooth" }));
+    interactionSurface.addEventListener("pointerleave", () => {
+      hovered = false;
+      syncPaused();
+    });
+    interactionSurface.addEventListener("focusin", () => {
+      focused = true;
+      syncPaused();
+    });
+    interactionSurface.addEventListener("focusout", (event) => {
+      if (!interactionSurface.contains(event.relatedTarget as Node | null)) {
+        focused = false;
+        syncPaused();
+      }
+    });
+    previous?.addEventListener("click", () => navigate(-1));
+    next?.addEventListener("click", () => navigate(1));
     reduceMotion.addEventListener("change", () => reduceMotion.matches ? stop() : start());
     document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
     start();
